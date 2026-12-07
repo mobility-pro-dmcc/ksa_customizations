@@ -311,7 +311,9 @@ def create_actual_landed_cost_voucher(purchase_receipt):
         where je.docstatus = 1
             and jea.reference_type = 'Purchase Receipt'
             and jea.reference_name = %s
+            and jea.amount > 0
         group by jea.account, {category_select}
+        having amount > 0
         """,
         purchase_receipt,
         as_dict=True,
@@ -323,7 +325,7 @@ def create_actual_landed_cost_voucher(purchase_receipt):
         # row = mapping.get(m.account)
         row = frappe.get_value(
             "Landed Cost Expense Category", m.category, ["category", "category_en", "include_in_landed_cost_voucher"], as_dict=True
-        ) or { "category": m.category, "category_en": m.category, "include_in_landed_cost_voucher": False }
+        ) or frappe._dict({ "category": m.category, "category_en": m.category, "include_in_landed_cost_voucher": False })
         if row and row.include_in_landed_cost_voucher and flt(m.amount):
             charges.append(
                 {
