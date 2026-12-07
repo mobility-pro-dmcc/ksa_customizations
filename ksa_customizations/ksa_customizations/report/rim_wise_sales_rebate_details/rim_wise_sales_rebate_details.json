@@ -1,0 +1,132 @@
+{
+ "add_total_row": 1,
+ "add_translate_data": 0,
+ "columns": [
+  {
+   "fieldname": "customer",
+   "fieldtype": "Link",
+   "label": "Customer",
+   "options": "Customer",
+   "width": 100
+  },
+  {
+   "fieldname": "customer_name",
+   "fieldtype": "Data",
+   "label": "Customer Name",
+   "width": 280
+  },
+  {
+   "fieldname": "customer_group",
+   "fieldtype": "Link",
+   "label": "Customer Group",
+   "options": "Customer Group",
+   "width": 120
+  },
+  {
+   "fieldname": "sales_person",
+   "fieldtype": "Link",
+   "label": "Sales Person",
+   "options": "Sales Person",
+   "width": 120
+  },
+  {
+   "fieldname": "item_code",
+   "fieldtype": "Data",
+   "label": "Item Code",
+   "width": 100
+  },
+  {
+   "fieldname": "item_name",
+   "fieldtype": "Data",
+   "label": "Item Name",
+   "width": 220
+  },
+  {
+   "fieldname": "production_year",
+   "fieldtype": "Link",
+   "label": "Production Year",
+   "options": "Production Year",
+   "width": 120
+  },
+  {
+   "fieldname": "brand",
+   "fieldtype": "Link",
+   "label": "Brand",
+   "options": "Brand",
+   "width": 120
+  },
+  {
+   "fieldname": "rim_diameter",
+   "fieldtype": "Int",
+   "label": "Rim",
+   "width": 50
+  },
+  {
+   "fieldname": "rim_range",
+   "fieldtype": "Data",
+   "label": "Rim Range",
+   "width": 100
+  },
+  {
+   "fieldname": "discount_rate",
+   "fieldtype": "Currency",
+   "label": "Rate",
+   "width": 100
+  },
+  {
+   "fieldname": "qty",
+   "fieldtype": "Int",
+   "label": "Sold Qty",
+   "width": 100
+  },
+  {
+   "fieldname": "total_discount",
+   "fieldtype": "Currency",
+   "label": "Total Discount",
+   "width": 120
+  }
+ ],
+ "creation": "2026-11-30 16:02:13.671515",
+ "disable_prepared_report_automation": 0,
+ "disabled": 0,
+ "docstatus": 0,
+ "doctype": "Report",
+ "doctype_to_sync": [],
+ "filters": [
+  {
+   "fieldname": "from_date",
+   "fieldtype": "Date",
+   "label": "From",
+   "mandatory": 1,
+   "wildcard_filter": 0
+  },
+  {
+   "fieldname": "to_date",
+   "fieldtype": "Date",
+   "label": "To",
+   "mandatory": 1,
+   "wildcard_filter": 0
+  }
+ ],
+ "idx": 0,
+ "is_standard": "Yes",
+ "javascript": "frappe.query_reports[\"Rim-wise Sales Rebate Details\"] = {\n    filters: [\n        {\n            fieldname: \"from_date\",\n            label: __(\"From\"),\n            fieldtype: \"Date\",\n            reqd: 1,\n            default: frappe.datetime.add_months(frappe.datetime.month_start(), -1),\n        },\n        {\n            fieldname: \"to_date\",\n            label: __(\"To\"),\n            fieldtype: \"Date\",\n            reqd: 1,\n            default: frappe.datetime.add_days(frappe.datetime.month_start(), -1),\n        },\n    ],\n\n    onload(report) {\n        report.page.add_inner_button(__(\"Create Incentive Accrual\"), () => {\n            this.show_accrual_dialog(report);\n        });\n    },\n\n    show_accrual_dialog(report) {\n        // Skip the total row (it has no item_code) and zero/negative lines\n        const rows = (report.data || []).filter(\n            (r) => r.customer && r.item_code && flt(r.total_discount) > 0\n        );\n\n        if (!rows.length) {\n            frappe.msgprint(__(\"No data to create an accrual. Please run the report first.\"));\n            return;\n        }\n\n        const total = rows.reduce((sum, r) => sum + flt(r.total_discount, 2), 0);\n        const filters = report.get_values() || {};\n\n        const d = new frappe.ui.Dialog({\n            title: __(\"Create Customer Incentive Accrual\"),\n            fields: [\n                {\n                    fieldname: \"posting_date\",\n                    label: __(\"Posting Date\"),\n                    fieldtype: \"Date\",\n                    reqd: 1,\n                    default: filters.to_date || frappe.datetime.get_today(),\n                },\n                {\n                    fieldname: \"accrual_expense_account\",\n                    label: __(\"Accrual Expense Account\"),\n                    fieldtype: \"Link\",\n                    options: \"Account\",\n                    reqd: 1,\n                    get_query: () => ({\n                        filters: [\n                            [\"Account\", \"is_group\", \"=\", 0],\n                            [\"Account\", \"root_type\", \"=\", \"Liability\"],\n                        ],\n                    }),\n                },\n                {\n                    fieldname: \"expense_account\",\n                    label: __(\"Expense Account\"),\n                    fieldtype: \"Link\",\n                    options: \"Account\",\n                    reqd: 1,\n                    get_query: () => ({\n                        filters: [\n                            [\"Account\", \"is_group\", \"=\", 0],\n                            [\"Account\", \"root_type\", \"=\", \"Expense\"],\n                        ],\n                    }),\n                },\n                {\n                    fieldname: \"remarks\",\n                    label: __(\"Remarks\"),\n                    fieldtype: \"Small Text\",\n                },\n                {\n                    fieldtype: \"HTML\",\n                    options: `<div class=\"text-muted small\">\n                        ${__(\"Rows\")}: <b>${rows.length}</b> &nbsp;|&nbsp;\n                        ${__(\"Total\")}: <b>${format_currency(total)}</b>\n                    </div>`,\n                },\n            ],\n            primary_action_label: __(\"Create\"),\n            primary_action: (values) => {\n                const doc = {\n                    doctype: \"Customer Incentive Accrual\",\n                    posting_date: values.posting_date,\n                    remarks: values.remarks,\n                    accrual_expense_account: values.accrual_expense_account,\n                    expense_account: values.expense_account,\n                    total_amount: total,\n                    details: rows.map((r) => ({\n                        customer: r.customer,\n                        customer_name: r.customer_name,\n                        item_code: r.item_code,\n                        item_name: r.item_name,\n                        production_year: r.production_year,\n                        amount: flt(r.total_discount, 2),\n                    })),\n                };\n\n                d.disable_primary_action();\n                frappe.dom.freeze(__(\"Creating Customer Incentive Accrual...\"));\n\n                frappe.db\n                    .insert(doc)\n                    .then((saved) => {\n                        d.hide();\n                        frappe.show_alert({\n                            message: __(\"{0} created\", [saved.name]),\n                            indicator: \"green\",\n                        });\n                        frappe.set_route(\"Form\", \"Customer Incentive Accrual\", saved.name);\n                    })\n                    .finally(() => {\n                        frappe.dom.unfreeze();\n                        d.enable_primary_action();\n                    });\n            },\n        });\n\n        d.show();\n    },\n};",
+ "letter_head": null,
+ "modified": "2026-11-30 17:10:17.599805",
+ "modified_by": "Administrator",
+ "module": "Ksa Customizations",
+ "name": "Rim-wise Sales Rebate Details",
+ "owner": "Administrator",
+ "prepared_report": 0,
+ "query": "WITH\nitem AS (\n    SELECT \n        name AS item_code,\n        brand,\n        item_name,\n        CASE \n            WHEN tire_size LIKE '%%RF%%' THEN \n            CAST(SUBSTRING_INDEX(tire_size, 'RF', -1) AS UNSIGNED)\n            WHEN tire_size LIKE '%%R%%' THEN \n            CAST(SUBSTRING_INDEX(tire_size, 'R', -1) AS UNSIGNED)\n            WHEN tire_size LIKE '%%-%%' THEN \n            CAST(SUBSTRING_INDEX(tire_size, '-', -1) AS UNSIGNED)\n            ELSE NULL\n        END AS rim_diameter\n    FROM\n        `tabItem`\n),\nsales_rebate AS (\n    SELECT\n        sr.brand,\n        src.customer,\n        srrd.from,\n        srrd.to,\n        srrd.discount_rate\n    FROM\n        `tabSales Rebate` sr\n    INNER JOIN\n        `tabSales Rebate Customer` src\n    ON\n        sr.name = src.parent\n    INNER JOIN\n        `tabSales Rebate Rim Discount` srrd\n    ON\n        sr.name = srrd.parent\n    WHERE\n        sr.enabled = 1\n        AND sr.rebate_type = 'Rim'\n),\nbase AS (\n    SELECT\n        si.customer,\n        c.customer_name,\n        c.customer_group,\n        c.sales_person,\n        sii.item_code,\n        i.item_name,\n        sii.production_year,\n        i.brand,\n        i.rim_diameter,\n        CONCAT(sr.from, ' up to ', sr.to) AS rim_range,\n        SUM(sii.qty) AS qty,\n        SUM(sii.qty) * IFNULL(sr.discount_rate, 0) AS total_discount\n    FROM\n        `tabSales Invoice Item` sii\n    INNER JOIN\n        `tabSales Invoice` si\n    ON\n        sii.parent = si.name\n    INNER JOIN\n        item i\n    ON\n        sii.item_code = i.item_code\n    INNER JOIN\n        `tabCustomer` c\n    ON\n        si.customer = c.name\n    INNER JOIN\n        sales_rebate sr\n    ON\n        i.brand = sr.brand\n        AND i.rim_diameter BETWEEN sr.from AND sr.to\n        AND si.customer = sr.customer\n    WHERE\n        sii.docstatus = 1\n        AND si.docstatus = 1\n        AND si.is_debit_note = 0\n        AND sii.income_account IN (\n            SELECT default_income_account AS account FROM `tabCompany`\n            UNION\n            SELECT default_sales_return_account AS account FROM `tabCompany`\n            UNION\n            SELECT name FROM `tabAccount` WHERE root_type = 'Expense' AND account_type = 'Stock Adjustment' AND name LIKE '%%\u062a\u0639\u0648\u064a\u0636%%'\n        )\n        AND si.posting_date BETWEEN %(from_date)s AND %(to_date)s\n    GROUP BY\n        si.customer,\n        sii.item_code,\n        sii.production_year\n),\nranked AS (\n    SELECT\n        b.*,\n        SUM(CASE WHEN b.total_discount < 0 THEN b.total_discount ELSE 0 END)\n            OVER (PARTITION BY b.customer) AS customer_negative_sum,\n        MAX(b.total_discount)\n            OVER (PARTITION BY b.customer) AS customer_max,\n        ROW_NUMBER()\n            OVER (PARTITION BY b.customer\n                  ORDER BY b.total_discount DESC, b.item_code, b.production_year) AS rn\n    FROM base b\n)\nSELECT\n    customer,\n    customer_name,\n    customer_group,\n    sales_person,\n    item_code,\n    item_name,\n    production_year,\n    brand,\n    rim_diameter,\n    rim_range,\n    CASE\n        WHEN rn = 1 THEN total_discount + customer_negative_sum\n        ELSE total_discount\n    END / qty AS discount_rate,\n    qty,\n    CASE\n        WHEN rn = 1 THEN total_discount + customer_negative_sum\n        ELSE total_discount\n    END AS total_discount\nFROM ranked\nWHERE\n    customer_max > 0\n    AND total_discount >= 0\nORDER BY\n    customer,\n    total_discount DESC",
+ "ref_doctype": "Sales Invoice",
+ "report_name": "Rim-wise Sales Rebate Details",
+ "report_type": "Query Report",
+ "roles": [
+  {
+   "role": "System Manager"
+  }
+ ],
+ "snapshot_report": 0,
+ "timeout": 0
+}

@@ -1,0 +1,185 @@
+{
+ "actions": [],
+ "allow_import": 1,
+ "allow_rename": 1,
+ "creation": "2025-08-18 10:10:05.544606",
+ "doctype": "DocType",
+ "editable_grid": 1,
+ "engine": "InnoDB",
+ "field_order": [
+  "general_info_section",
+  "market_brand",
+  "origin",
+  "column_break_4",
+  "territory",
+  "distributor",
+  "technical_info_section",
+  "tire_group",
+  "tire_size",
+  "column_break_11",
+  "pr",
+  "tire_pattern",
+  "production_year",
+  "pricing_info_section",
+  "price",
+  "column_break_16",
+  "discount_percentage",
+  "discount_amount",
+  "section_break_19",
+  "notes"
+ ],
+ "fields": [
+  {
+   "fieldname": "general_info_section",
+   "fieldtype": "Section Break",
+   "label": "General Info"
+  },
+  {
+   "fieldname": "market_brand",
+   "fieldtype": "Link",
+   "in_list_view": 1,
+   "label": "Market Brand",
+   "options": "Market Brand",
+   "reqd": 1
+  },
+  {
+   "fieldname": "origin",
+   "fieldtype": "Link",
+   "label": "Origin",
+   "options": "Country",
+   "reqd": 1
+  },
+  {
+   "fieldname": "column_break_4",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "territory",
+   "fieldtype": "Link",
+   "in_list_view": 1,
+   "label": "Territory",
+   "link_filters": "[[\"Territory\",\"is_group\",\"=\",0]]",
+   "options": "Territory",
+   "reqd": 1
+  },
+  {
+   "fieldname": "distributor",
+   "fieldtype": "Link",
+   "in_list_view": 1,
+   "label": "Distributor",
+   "options": "Distributor",
+   "reqd": 1
+  },
+  {
+   "fieldname": "technical_info_section",
+   "fieldtype": "Section Break",
+   "label": "Technical Info"
+  },
+  {
+   "fieldname": "tire_group",
+   "fieldtype": "Select",
+   "label": "Tire Group",
+   "options": "\nIND\nLSR\nLTR\nPCR\nSAND\nTBR"
+  },
+  {
+   "fieldname": "tire_size",
+   "fieldtype": "Link",
+   "label": "Tire Size",
+   "options": "Tire Size",
+   "reqd": 1
+  },
+  {
+   "fieldname": "column_break_11",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "pr",
+   "fieldtype": "Select",
+   "label": "PR",
+   "options": "\nP04\nP06\nP08\nP10\nP12\nP14\nP16\nP18\nP20\nP22\nP24\nP26",
+   "reqd": 1
+  },
+  {
+   "fieldname": "tire_pattern",
+   "fieldtype": "Data",
+   "label": "Tire Pattern"
+  },
+  {
+   "fieldname": "production_year",
+   "fieldtype": "Link",
+   "label": "Production Year",
+   "options": "Production Year",
+   "reqd": 1
+  },
+  {
+   "fieldname": "pricing_info_section",
+   "fieldtype": "Section Break",
+   "label": "Pricing Info"
+  },
+  {
+   "fieldname": "price",
+   "fieldtype": "Currency",
+   "label": "Price",
+   "non_negative": 1,
+   "reqd": 1
+  },
+  {
+   "fieldname": "column_break_16",
+   "fieldtype": "Column Break"
+  },
+  {
+   "default": "0",
+   "fieldname": "discount_percentage",
+   "fieldtype": "Float",
+   "label": "Discount Percentage",
+   "non_negative": 1,
+   "read_only_depends_on": "eval:doc.discount_amount != 0"
+  },
+  {
+   "default": "0",
+   "fieldname": "discount_amount",
+   "fieldtype": "Currency",
+   "label": "Discount Amount",
+   "non_negative": 1,
+   "read_only_depends_on": "eval:doc.discount_percentage != 0"
+  },
+  {
+   "fieldname": "section_break_19",
+   "fieldtype": "Section Break"
+  },
+  {
+   "fieldname": "notes",
+   "fieldtype": "Small Text",
+   "label": "Notes"
+  }
+ ],
+ "grid_page_length": 50,
+ "index_web_pages_for_search": 1,
+ "links": [],
+ "modified": "2026-11-30 13:05:25.496949",
+ "modified_by": "Administrator",
+ "module": "Ksa Customizations",
+ "name": "Item Market Price",
+ "owner": "ahmed.sharaf@mobilityp.com",
+ "permissions": [
+  {
+   "create": 1,
+   "delete": 1,
+   "email": 1,
+   "export": 1,
+   "import": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "System Manager",
+   "select": 1,
+   "share": 1,
+   "write": 1
+  }
+ ],
+ "row_format": "Dynamic",
+ "sort_field": "modified",
+ "sort_order": "DESC",
+ "states": [],
+ "track_changes": 1
+}

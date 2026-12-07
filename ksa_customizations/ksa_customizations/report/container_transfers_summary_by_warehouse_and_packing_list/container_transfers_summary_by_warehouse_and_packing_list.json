@@ -1,0 +1,78 @@
+{
+ "add_total_row": 1,
+ "add_translate_data": 0,
+ "columns": [
+  {
+   "fieldname": "posting_date",
+   "fieldtype": "Date",
+   "label": "Date",
+   "width": 150
+  },
+  {
+   "fieldname": "to_warehouse",
+   "fieldtype": "Data",
+   "label": "Warehouse",
+   "width": 150
+  },
+  {
+   "fieldname": "title",
+   "fieldtype": "Data",
+   "label": "Title",
+   "width": 150
+  },
+  {
+   "fieldname": "cntr_no",
+   "fieldtype": "Int",
+   "label": "Count Of Containers",
+   "width": 100
+  },
+  {
+   "fieldname": "qty",
+   "fieldtype": "Int",
+   "label": "Qty",
+   "width": 100
+  }
+ ],
+ "creation": "2026-11-30 16:02:13.688463",
+ "disable_prepared_report_automation": 0,
+ "disabled": 0,
+ "docstatus": 0,
+ "doctype": "Report",
+ "doctype_to_sync": [],
+ "filters": [
+  {
+   "fieldname": "from_date",
+   "fieldtype": "Date",
+   "label": "From Date",
+   "mandatory": 1,
+   "wildcard_filter": 0
+  },
+  {
+   "fieldname": "to_date",
+   "fieldtype": "Date",
+   "label": "To Date",
+   "mandatory": 1,
+   "wildcard_filter": 0
+  }
+ ],
+ "idx": 0,
+ "is_standard": "Yes",
+ "letter_head": null,
+ "modified": "2026-11-30 17:10:17.562821",
+ "modified_by": "Administrator",
+ "module": "Ksa Customizations",
+ "name": "Container Transfers Summary by Warehouse and Packing List",
+ "owner": "Administrator",
+ "prepared_report": 0,
+ "query": "select  se.posting_date,se.to_warehouse,pk.title,COUNT(DISTINCT sed.cntr_no) as cntr_no, sum(sed.qty) as qty from `tabStock Entry Detail`as sed\r\njoin `tabStock Entry` as se on se.name=sed.parent\r\njoin  `tabPacking List`pk on pk.name=sed.packing_list\r\nwhere se.docstatus = 1\r\nand se.stock_entry_type = \"Material Transfer\"\r\nand se.from_warehouse IN (SELECT default_container_yard_warehouse FROM `tabCompany`)\r\nAND se.posting_date BETWEEN %(from_date)s AND %(to_date)s\r\ngroup by se.posting_date,se.to_warehouse,pk.title ",
+ "ref_doctype": "Stock Entry",
+ "report_name": "Container Transfers Summary by Warehouse and Packing List",
+ "report_type": "Query Report",
+ "roles": [
+  {
+   "role": "System Manager"
+  }
+ ],
+ "snapshot_report": 0,
+ "timeout": 0
+}

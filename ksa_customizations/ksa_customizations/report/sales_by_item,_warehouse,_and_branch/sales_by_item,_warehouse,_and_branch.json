@@ -1,0 +1,99 @@
+{
+ "add_total_row": 1,
+ "add_translate_data": 0,
+ "columns": [
+  {
+   "fieldname": "item_code",
+   "fieldtype": "Data",
+   "label": "Item Code",
+   "options": "",
+   "width": 100
+  },
+  {
+   "fieldname": "item_name",
+   "fieldtype": "Data",
+   "label": "Item Name",
+   "width": 250
+  },
+  {
+   "fieldname": "tire_size",
+   "fieldtype": "Link",
+   "label": "Tire Size",
+   "options": "Tire Size",
+   "width": 100
+  },
+  {
+   "fieldname": "ply_rating",
+   "fieldtype": "Data",
+   "label": "PR",
+   "width": 100
+  },
+  {
+   "fieldname": "country_of_origin",
+   "fieldtype": "Data",
+   "label": "Origin",
+   "width": 120
+  },
+  {
+   "fieldname": "warehouse_name",
+   "fieldtype": "Data",
+   "label": "Warehouse",
+   "width": 150
+  },
+  {
+   "fieldname": "customer_group",
+   "fieldtype": "Link",
+   "label": "Customer Group",
+   "options": "Customer Group",
+   "width": 120
+  },
+  {
+   "fieldname": "total_qty",
+   "fieldtype": "Int",
+   "label": "Total Qty",
+   "width": 100
+  }
+ ],
+ "creation": "2026-11-30 16:02:13.615393",
+ "disable_prepared_report_automation": 0,
+ "disabled": 0,
+ "docstatus": 0,
+ "doctype": "Report",
+ "doctype_to_sync": [],
+ "filters": [
+  {
+   "fieldname": "from_date",
+   "fieldtype": "Date",
+   "label": "From Date",
+   "mandatory": 1,
+   "wildcard_filter": 0
+  },
+  {
+   "fieldname": "to_date",
+   "fieldtype": "Date",
+   "label": "To Date",
+   "mandatory": 1,
+   "wildcard_filter": 0
+  }
+ ],
+ "idx": 0,
+ "is_standard": "Yes",
+ "letter_head": null,
+ "modified": "2026-11-30 17:10:17.729396",
+ "modified_by": "Administrator",
+ "module": "Ksa Customizations",
+ "name": "Sales by Item, Warehouse, and Branch",
+ "owner": "Administrator",
+ "prepared_report": 0,
+ "query": "with sales as (\r\nselect dni.name,dn.customer\r\n    from `tabDelivery Note` dn\r\n    left join `tabDelivery Note Item` dni on dn.name=dni.parent\r\n    where dni.docstatus=1\r\n    group by 1,2\r\n    union \r\n    select sii.name,si.customer from `tabSales Invoice` si \r\n    left join  `tabSales Invoice Item` sii on sii.parent=si.name\r\n    where sii.docstatus=1 and si.update_stock=1\r\n    group by 1,2\r\n)\r\nSELECT\r\n\ti.name as item_code,\r\n \ti.item_name,\r\n \ti.tire_size ,\r\n \ti.ply_rating ,\r\n \ti.country_of_origin,\r\n\tw.warehouse_name,\r\n\tc.customer_group,\r\n    SUM(sle.actual_qty)*-1 AS total_qty\r\nFROM `tabStock Ledger Entry` sle \r\nleft join sales s on s.name=sle.voucher_detail_no\r\nleft join `tabWarehouse` w on w.name=sle.warehouse \r\nleft join  tabCustomer c on c.name=s.customer\r\nleft join tabItem i on i.name=sle.item_code \r\nwhere sle.posting_date BETWEEN %(from_date)s AND %(to_date)s\r\nand sle.is_cancelled=0 and sle.voucher_type in ('Sales Invoice','Delivery Note') \r\nGROUP BY\r\n\ti.name,\r\n \ti.item_name,\r\n \ti.tire_size ,\r\n \ti.ply_rating ,\r\n \ti.country_of_origin,\r\n\tw.warehouse_name,\r\n\tc.customer_group\r\nORDER BY\r\n    total_qty DESC;\r\n",
+ "ref_doctype": "Stock Ledger Entry",
+ "report_name": "Sales by Item, Warehouse, and Branch",
+ "report_type": "Query Report",
+ "roles": [
+  {
+   "role": "System Manager"
+  }
+ ],
+ "snapshot_report": 0,
+ "timeout": 0
+}

@@ -1,0 +1,98 @@
+{
+ "add_total_row": 1,
+ "add_translate_data": 0,
+ "columns": [
+  {
+   "fieldname": "purchase_order",
+   "fieldtype": "Link",
+   "label": "Purchase Order",
+   "options": "Purchase Order",
+   "width": 200
+  },
+  {
+   "fieldname": "supplier",
+   "fieldtype": "Link",
+   "label": "Supplier",
+   "options": "Supplier",
+   "width": 300
+  },
+  {
+   "fieldname": "order_confirmation_no",
+   "fieldtype": "Data",
+   "label": "Supplier Ref",
+   "width": 120
+  },
+  {
+   "fieldname": "production_month",
+   "fieldtype": "Data",
+   "label": "Production Month",
+   "width": 150
+  },
+  {
+   "fieldname": "total_qty",
+   "fieldtype": "Int",
+   "label": "Ordered Qty",
+   "width": 120
+  },
+  {
+   "fieldname": "shipped_qty",
+   "fieldtype": "Int",
+   "label": "Shipped Qty",
+   "width": 120
+  },
+  {
+   "fieldname": "first_shipping_date",
+   "fieldtype": "Date",
+   "label": "First Shipping Date",
+   "width": 160
+  },
+  {
+   "fieldname": "last_shipping_date",
+   "fieldtype": "Date",
+   "label": "Last Shipping Date",
+   "width": 160
+  }
+ ],
+ "creation": "2026-11-30 16:02:13.564990",
+ "disable_prepared_report_automation": 0,
+ "disabled": 0,
+ "docstatus": 0,
+ "doctype": "Report",
+ "doctype_to_sync": [],
+ "filters": [
+  {
+   "fieldname": "from_date",
+   "fieldtype": "Date",
+   "label": "From",
+   "mandatory": 1,
+   "wildcard_filter": 0
+  },
+  {
+   "fieldname": "to_date",
+   "fieldtype": "Date",
+   "label": "To",
+   "mandatory": 1,
+   "wildcard_filter": 0
+  }
+ ],
+ "idx": 0,
+ "is_standard": "Yes",
+ "letter_head": null,
+ "modified": "2026-11-30 17:10:17.876114",
+ "modified_by": "Administrator",
+ "module": "Ksa Customizations",
+ "name": "Purchase Order Shipment Summary",
+ "owner": "Administrator",
+ "prepared_report": 0,
+ "query": "WITH\nbilled_purchase_order AS (\n    SELECT pii.purchase_order,\n        MIN(pi.shipping_date) AS first_shipping_date, MAX(pi.shipping_date) AS last_shipping_date,\n        SUM(pii.qty) AS shipped_qty \n    FROM `tabPurchase Invoice Item` pii\n    INNER JOIN `tabPurchase Invoice` pi ON pii.parent = pi.name\n    WHERE pii.docstatus != 2 AND pi.docstatus != 2 AND pi.is_return = 0 AND pi.update_stock = 0\n    AND pii.purchase_order IS NOT NULL AND pii.purchase_order != \"\"\n    GROUP BY pii.purchase_order\n)\nSELECT po.name AS purchase_order, po.supplier, po.order_confirmation_no,\n    DATE_FORMAT(schedule_date, '%%b-%%y') AS production_month,\n    po.total_qty, bpo.shipped_qty, bpo.first_shipping_date, bpo.last_shipping_date\nFROM `tabPurchase Order` po\nLEFT JOIN billed_purchase_order bpo ON po.name = bpo.purchase_order\nWHERE po.docstatus = 1 AND po.schedule_date BETWEEN %(from_date)s AND %(to_date)s \nORDER BY po.schedule_date, po.name",
+ "ref_doctype": "Purchase Order",
+ "report_name": "Purchase Order Shipment Summary",
+ "report_type": "Query Report",
+ "roles": [
+  {
+   "role": "System Manager"
+  }
+ ],
+ "snapshot_report": 0,
+ "timeout": 0
+}

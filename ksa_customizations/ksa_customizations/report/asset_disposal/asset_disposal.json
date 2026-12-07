@@ -1,0 +1,55 @@
+{
+ "add_total_row": 1,
+ "add_translate_data": 0,
+ "columns": [],
+ "creation": "2026-11-30 16:02:13.920269",
+ "disable_prepared_report_automation": 0,
+ "disabled": 0,
+ "docstatus": 0,
+ "doctype": "Report",
+ "doctype_to_sync": [],
+ "filters": [
+  {
+   "fieldname": "company",
+   "fieldtype": "Link",
+   "label": "Company",
+   "mandatory": 1,
+   "options": "Company",
+   "wildcard_filter": 0
+  },
+  {
+   "fieldname": "from_date",
+   "fieldtype": "Date",
+   "label": "From Date",
+   "mandatory": 1,
+   "wildcard_filter": 0
+  },
+  {
+   "fieldname": "to_date",
+   "fieldtype": "Date",
+   "label": "To Date",
+   "mandatory": 1,
+   "wildcard_filter": 0
+  }
+ ],
+ "idx": 0,
+ "is_standard": "Yes",
+ "letter_head": null,
+ "modified": "2026-11-30 16:56:32.704851",
+ "modified_by": "Administrator",
+ "module": "Ksa Customizations",
+ "name": "Asset Disposal",
+ "owner": "Administrator",
+ "prepared_report": 0,
+ "ref_doctype": "Asset",
+ "report_name": "Asset Disposal",
+ "report_script": "asset_categories =  frappe.db.sql(\n\t\"\"\"\n\tSELECT name as asset, asset_name, asset_category, number_of_depreciations_booked, purchase_date, disposal_date, gross_purchase_amount, item_code,\n\t\t   ifnull(sum(case when purchase_date < %(from_date)s then\n\t\t\t\t\t\t   case when ifnull(disposal_date, 0) = 0 or disposal_date >= %(from_date)s then\n\t\t\t\t\t\t\t\tgross_purchase_amount\n\t\t\t\t\t\t   else\n\t\t\t\t\t\t\t\t0\n\t\t\t\t\t\t   end\n\t\t\t\t\t   else\n\t\t\t\t\t\t\t0\n\t\t\t\t\t   end), 0) as cost_as_on_from_date,\n\t\t   ifnull(sum(case when purchase_date >= %(from_date)s then\n\t\t   \t\t\t\t\t\tgross_purchase_amount\n\t\t   \t\t\t\t   else\n\t\t   \t\t\t\t   \t\t0\n\t\t   \t\t\t\t   end), 0) as cost_of_new_purchase,\n\t\t   ifnull(sum(case when ifnull(disposal_date, 0) != 0\n\t\t   \t\t\t\t\t\tand disposal_date >= %(from_date)s\n\t\t   \t\t\t\t\t\tand disposal_date <= %(to_date)s then\n\t\t\t\t\t\t   case when status = \"Sold\" then\n\t\t\t\t\t\t   \t\tgross_purchase_amount\n\t\t\t\t\t\t   else\n\t\t\t\t\t\t   \t\t0\n\t\t\t\t\t\t   end\n\t\t\t\t\t   else\n\t\t\t\t\t\t\t0\n\t\t\t\t\t   end), 0) as cost_of_sold_asset,\n\t\t   ifnull(sum(case when ifnull(disposal_date, 0) != 0\n\t\t   \t\t\t\t\t\tand disposal_date >= %(from_date)s\n\t\t   \t\t\t\t\t\tand disposal_date <= %(to_date)s then\n\t\t\t\t\t\t   case when status = \"Scrapped\" then\n\t\t\t\t\t\t   \t\tgross_purchase_amount\n\t\t\t\t\t\t   else\n\t\t\t\t\t\t   \t\t0\n\t\t\t\t\t\t   end\n\t\t\t\t\t   else\n\t\t\t\t\t\t\t0\n\t\t\t\t\t   end), 0) as cost_of_scrapped_asset\n\tfrom `tabAsset`\n\twhere docstatus=1 and company=%(company)s and disposal_date >= %(from_date)s and disposal_date <= %(to_date)s\n\tgroup by name\n\torder by asset_category asc, purchase_date asc\n\"\"\",\n\t{\"to_date\": filters.to_date, \"from_date\": filters.from_date, \"company\": filters.company},\n\tas_dict=1,\n)\n\nrows = []\ncolumns = [\n\t\t{\n\t\t\t\"label\": _(\"Asset Category\"),\n\t\t\t\"fieldname\": \"asset_category\",\n\t\t\t\"fieldtype\": \"Link\",\n\t\t\t\"options\": \"Asset Category\",\n\t\t\t\"width\": 120,\n\t\t},\n        {\n\t\t\t\"label\": _(\"Asset\"),\n\t\t\t\"fieldname\": \"asset\",\n\t\t\t\"fieldtype\": \"Link\",\n\t\t\t\"options\": \"Asset\",\n\t\t\t\"width\": 120,\n\t\t},\n\t\t{\n\t\t\t\"label\": _(\"Asset Name\"),\n\t\t\t\"fieldname\": \"asset_name\",\n\t\t\t\"fieldtype\": \"Data\",\n\t\t\t\"width\": 120,\n\t\t},\n\t\t{\n\t\t\t\"label\": _(\"Total Number of Depreciations\"),\n\t\t\t\"fieldname\": \"number_of_depreciations_booked\",\n\t\t\t\"fieldtype\": \"Data\",\n\t\t\t\"width\": 120,\n\t\t},\n\t\t{\n\t\t\t\"label\": _(\"Purchase Date\"),\n\t\t\t\"fieldname\": \"purchase_date\",\n\t\t\t\"fieldtype\": \"Date\",\n\t\t\t\"width\": 120,\n\t\t},\n\t\t{\n\t\t\t\"label\": _(\"Disposal Date\"),\n\t\t\t\"fieldname\": \"disposal_date\",\n\t\t\t\"fieldtype\": \"Date\",\n\t\t\t\"width\": 120,\n\t\t},\n\t\t{\n\t\t\t\"label\": _(\"Gross Purchase Amount\"),\n\t\t\t\"fieldname\": \"gross_purchase_amount\",\n\t\t\t\"fieldtype\": \"Currency\",\n\t\t\t\"width\": 120,\n\t\t},\n\t\t{\n\t\t\t\"label\": _(\"Cost of Sold Asset\"),\n\t\t\t\"fieldname\": \"cost_of_sold_asset\",\n\t\t\t\"fieldtype\": \"Currency\",\n\t\t\t\"width\": 140,\n\t\t},\n\t\t{\n\t\t\t\"label\": _(\"Accumulated Depreciation as on\") + \" \" + filters.to_date,\n\t\t\t\"fieldname\": \"accumulated_depreciation_as_on_to_date\",\n\t\t\t\"fieldtype\": \"Currency\",\n\t\t\t\"width\": 270,\n\t\t},\n\t\t{\n\t\t\t\"label\": _(\"Gain/Loss Amount of Asset Disposal\"),\n\t\t\t\"fieldname\": \"gain_loss_on_disposal\",\n\t\t\t\"fieldtype\": \"Currency\",\n\t\t\t\"width\": 200,\n\t\t},\n\t]\nfor asset_category in asset_categories:\n\trow = {}\n\tif filters.asset_category:\n\t\tif asset_category[\"asset_category\"] == filters.asset_category:\n\t\t\trow.update(asset_category)\n\t\telse:\n\t\t\tcontinue\n\telse:\n\t\trow.update(asset_category)\n\t\n\trow[\"cost_of_sold_asset\"] = 0\n\trow[\"cost_of_sold_asset\"] = frappe.db.get_value(\"Sales Invoice Item\", {\"item_code\": asset_category[\"item_code\"], \"asset\":  asset_category[\"asset\"]}, \"amount\")\n\n\taccum_dep_amount = frappe.get_all(\"Depreciation Schedule\", fields = [\"accumulated_depreciation_amount\"], \n\tfilters = {\"parent\": asset_category[\"asset\"]}, order_by = \"schedule_date desc\", limit_page_length = 1)\n\n\trow[\"accumulated_depreciation_as_on_to_date\"] = 0\n\tif len(accum_dep_amount):\n\t\trow[\"accumulated_depreciation_as_on_to_date\"] = accum_dep_amount[0][\"accumulated_depreciation_amount\"]\n\n\trow[\"cost_of_sold_asset\"] = row[\"cost_of_sold_asset\"] if \"cost_of_sold_asset\" in row and row[\"cost_of_sold_asset\"]  else 0\n\trow[\"gross_purchase_amount\"] = row[\"gross_purchase_amount\"]  if \"gross_purchase_amount\" in row and row[\"gross_purchase_amount\"]  else 0\n\trow[\"accumulated_depreciation_as_on_to_date\"] = row[\"accumulated_depreciation_as_on_to_date\"] if \"accumulated_depreciation_as_on_to_date\" in row and row[\"accumulated_depreciation_as_on_to_date\"] else 0\n\n\trow[\"gain_loss_on_disposal\"] = float(\n\t\trow[\"cost_of_sold_asset\"]\n\t) - (float(row[\"gross_purchase_amount\"]) - float(\n\t\trow[\"accumulated_depreciation_as_on_to_date\"] \n\t))\n\n\trows.append(row)\n\ndata = columns, rows\n\t\n",
+ "report_type": "Script Report",
+ "roles": [
+  {
+   "role": "System Manager"
+  }
+ ],
+ "snapshot_report": 0,
+ "timeout": 0
+}

@@ -95,6 +95,7 @@ doctype_list_js = {"Journal Entry": "public/js/journal_entry_list.js"}
 # Migration
 # ------------ 
 before_migrate = "ksa_customizations.before_migrate.Migration"
+after_install = "ksa_customizations.install.install.after_install"
 
 # Integration Setup
 # ------------------

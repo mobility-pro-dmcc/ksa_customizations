@@ -1,0 +1,34 @@
+{
+ "add_total_row": 1,
+ "add_translate_data": 0,
+ "columns": [],
+ "creation": "2026-11-30 16:02:13.604974",
+ "disable_prepared_report_automation": 0,
+ "disabled": 0,
+ "docstatus": 0,
+ "doctype": "Report",
+ "doctype_to_sync": [],
+ "filters": [],
+ "idx": 0,
+ "is_standard": "Yes",
+ "javascript": "frappe.query_reports[\"Sales By Item Code\"] = {\r\n    \"filters\": [\r\n        {\r\n            fieldname: \"from_date\",\r\n            label: __(\"From Date\"),\r\n            fieldtype: \"Date\",\r\n            reqd: 1,\r\n            default: '2025-01-01'\r\n        },\r\n        {\r\n            fieldname: \"to_date\",\r\n            label: __(\"To Date\"),\r\n            fieldtype: \"Date\",\r\n            reqd: 1,\r\n            default: frappe.datetime.get_today()\r\n        },\r\n        {\r\n            fieldname: \"item\",\r\n            label: __(\"Item Code\"),\r\n            fieldtype: \"MultiSelectList\",\r\n            options: \"Item\",\r\n            reqd: 1,\r\n            get_data: function(txt) {\r\n                return frappe.db.get_link_options(\"Item\", txt);\r\n            }\r\n        }\r\n    ]\r\n};\r\n",
+ "letter_head": null,
+ "modified": "2026-11-30 17:10:17.768151",
+ "modified_by": "Administrator",
+ "module": "Ksa Customizations",
+ "name": "Sales By Item Code",
+ "owner": "Administrator",
+ "prepared_report": 0,
+ "query": "with sales_id as (\r\nselect name,customer from `tabSales Invoice` si where si.docstatus=1 and si.update_stock =1\r\nunion \r\nselect name,customer from `tabDelivery Note` dn where dn.docstatus=1  \r\n)\r\nselect i.item_code,i.item_name,cg.branch,sle.production_year ,sum(sle.actual_qty)*-1 as qty from `tabStock Ledger Entry` sle\r\nleft join tabItem i on i.name=sle.item_code\r\nleft join sales_id s on s.name=sle.voucher_no \r\nleft join tabCustomer c on c.name=s.customer\r\nleft join `tabCustomer Group` cg on cg.name=c.customer_group \r\nwhere sle.is_cancelled =0 and sle.voucher_type in ('Sales Invoice','Delivery Note') and sle.posting_date between %(from_date)s and %(to_date)s\r\nand i.item_code in(%(item)s)\r\ngroup by 1,2,3,4",
+ "ref_doctype": "Stock Ledger Entry",
+ "report_name": "Sales By Item Code",
+ "report_script": "def get_data(filters):\r\n    items = filters.get(\"item\") or []\r\n    values = {\r\n        \"from_date\": filters.get(\"from_date\"),\r\n        \"to_date\": filters.get(\"to_date\"),\r\n    }\r\n\r\n    if items:\r\n        if isinstance(items, str):\r\n            items = [i.strip() for i in items.split(\",\") if i.strip()]\r\n        items = tuple(items)   # \u2705 force tuple for SQL\r\n        values[\"items\"] = items\r\n        item_condition = f\"AND i.item_code IN %(items)s\"\r\n    else:\r\n            item_condition = \"\"\r\n\r\n    print(item_condition)\r\n    query = f\"\"\"\r\n    WITH sales_id AS (\r\n        SELECT name, customer FROM `tabSales Invoice` si \r\n        WHERE si.docstatus=1 AND si.update_stock=1\r\n        UNION \r\n        SELECT name, customer FROM `tabDelivery Note` dn \r\n        WHERE dn.docstatus=1  \r\n    )\r\n    SELECT \r\n        i.item_code, i.item_name, cg.branch, sle.production_year,\r\n        SUM(sle.actual_qty) * -1 AS qty\r\n    FROM `tabStock Ledger Entry` sle\r\n    LEFT JOIN tabItem i ON i.name = sle.item_code\r\n    LEFT JOIN sales_id s ON s.name = sle.voucher_no \r\n    LEFT JOIN tabCustomer c ON c.name = s.customer\r\n    LEFT JOIN `tabCustomer Group` cg ON cg.name = c.customer_group \r\n    WHERE sle.is_cancelled = 0\r\n        AND sle.voucher_type IN ('Sales Invoice','Delivery Note')\r\n        AND sle.posting_date BETWEEN %(from_date)s AND %(to_date)s\r\n        {item_condition}\r\n\r\n    GROUP BY i.item_code, i.item_name, cg.branch, sle.production_year\r\n    \"\"\"\r\n\r\n    return frappe.db.sql(query, values, as_dict=1)\r\n\r\n\r\ndef get_columns():\r\n    return [\r\n        {\"label\": \"Item Code\", \"fieldname\": \"item_code\", \"fieldtype\": \"data\", \"width\": 120},\r\n        {\"label\": \"Item Name\", \"fieldname\": \"item_name\", \"fieldtype\": \"Data\", \"width\": 200},\r\n        {\"label\": \"Branch\", \"fieldname\": \"branch\", \"fieldtype\": \"Data\", \"width\": 120},\r\n        {\"label\": \"Production Year\", \"fieldname\": \"production_year\", \"fieldtype\": \"Int\", \"width\": 100},\r\n        {\"label\": \"Qty\", \"fieldname\": \"qty\", \"fieldtype\": \"int\", \"width\": 120},\r\n    ]\r\n\r\ncolumns=get_columns()\r\ndata= get_data(filters)\r\n\r\ndata=columns,data",
+ "report_type": "Script Report",
+ "roles": [
+  {
+   "role": "System Manager"
+  }
+ ],
+ "snapshot_report": 0,
+ "timeout": 0
+}

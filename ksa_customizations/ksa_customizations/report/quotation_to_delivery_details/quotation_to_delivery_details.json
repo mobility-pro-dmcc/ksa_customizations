@@ -1,0 +1,99 @@
+{
+ "add_total_row": 1,
+ "add_translate_data": 0,
+ "columns": [
+  {
+   "fieldname": "item_code",
+   "fieldtype": "Data",
+   "label": "Item Code",
+   "width": 100
+  },
+  {
+   "fieldname": "item_name",
+   "fieldtype": "Data",
+   "label": "Item Name",
+   "width": 300
+  },
+  {
+   "fieldname": "brand",
+   "fieldtype": "Link",
+   "label": "Brand",
+   "options": "Brand",
+   "width": 130
+  },
+  {
+   "fieldname": "item_group",
+   "fieldtype": "Link",
+   "label": "Item Group",
+   "options": "Item Group",
+   "width": 100
+  },
+  {
+   "fieldname": "country_of_origin",
+   "fieldtype": "Link",
+   "label": "Origin",
+   "options": "Country",
+   "width": 100
+  },
+  {
+   "fieldname": "quoted_qty",
+   "fieldtype": "Int",
+   "label": "Quoted Qty",
+   "width": 120
+  },
+  {
+   "fieldname": "ordered_qty",
+   "fieldtype": "Int",
+   "label": "Ordered Qty",
+   "width": 120
+  },
+  {
+   "fieldname": "delivered_qty",
+   "fieldtype": "Int",
+   "label": "Delivered Qty",
+   "width": 120
+  },
+  {
+   "fieldname": "fulfillment",
+   "fieldtype": "Data",
+   "label": "Fulfillment",
+   "width": 120
+  }
+ ],
+ "creation": "2026-11-30 16:02:13.701040",
+ "disable_prepared_report_automation": 0,
+ "disabled": 0,
+ "docstatus": 0,
+ "doctype": "Report",
+ "doctype_to_sync": [],
+ "filters": [
+  {
+   "fieldname": "quotation",
+   "fieldtype": "Link",
+   "label": "Quotation",
+   "mandatory": 1,
+   "options": "Quotation",
+   "wildcard_filter": 0
+  }
+ ],
+ "idx": 0,
+ "is_standard": "Yes",
+ "letter_head": null,
+ "modified": "2026-11-30 17:10:17.524853",
+ "modified_by": "Administrator",
+ "module": "Ksa Customizations",
+ "name": "Quotation To Delivery Details",
+ "owner": "Administrator",
+ "prepared_report": 0,
+ "query": "WITH \nquotation_item AS (\n\tSELECT\n\t\titem_code,\n\t\tSUM(qty) AS qty\n\tFROM\n\t\t`tabQuotation Item`\n\tWHERE\n\t\tdocstatus = 1\n        AND parent = %(quotation)s\n\tGROUP BY\n        item_code\n),\nsq_so_dn_link AS (\n\tSELECT\n\t\tsoi.prevdoc_docname AS quotation,\n\t\tsoi.parent AS sales_order,\n        dni.parent AS delivery_note\n\tFROM\n\t\t`tabSales Order Item` soi\n    LEFT JOIN\n        `tabDelivery Note Item` dni\n    ON\n        soi.parent = dni.against_sales_order\n\tWHERE\n\t\tsoi.docstatus = 1\n        AND dni.docstatus = 1\n        AND dni.against_sales_order IS NOT NULL\n        AND dni.against_sales_order != ''\n        AND dni.qty > 0\n        AND soi.prevdoc_docname = %(quotation)s\n\tGROUP BY\n\t\tsoi.prevdoc_docname,\n        dni.parent\n),\nsales_order_item AS (\n\tSELECT\n\t\titem_code,\n\t\tSUM(qty) AS qty\n\tFROM\n\t\t`tabSales Order Item`\n\tWHERE\n\t\tdocstatus = 1\n        AND parent IN (\n            SELECT DISTINCT\n                sales_order\n            FROM\n                sq_so_dn_link\n        )\n    GROUP BY\n        item_code\n),\ndelivery_note_item AS (\n\tSELECT\n\t\titem_code,\n\t\tSUM(qty) AS qty\n\tFROM\n\t\t`tabDelivery Note Item`\n\tWHERE\n\t\tdocstatus = 1\n        AND parent IN (\n            SELECT DISTINCT\n                delivery_note\n            FROM\n                sq_so_dn_link\n        )\n    GROUP BY\n        item_code\n)\nSELECT\n    i.name AS item_code,\n    i.item_name,\n    i.brand,\n    i.item_group,\n    i.country_of_origin,\n    COALESCE(qi.qty, 0) AS quoted_qty,\n    COALESCE(soi.qty, 0) AS ordered_qty,\n    COALESCE(dni.qty, 0) AS delivered_qty,\n    IF(COALESCE(qi.qty, 0) > 0, CONCAT(FORMAT(ROUND(COALESCE(dni.qty, 0) / COALESCE(qi.qty, 0) * 100, 0), 0), '%%'), 'N/A') as fulfillment\nFROM\n    `tabItem` i\nLEFT JOIN\n    quotation_item qi\nON\n    i.name = qi.item_code\nLEFT JOIN\n    sales_order_item soi\nON\n    i.name = soi.item_code\nLEFT JOIN\n    delivery_note_item dni\nON\n    i.name = dni.item_code\nWHERE\n    COALESCE(qi.qty, 0) + COALESCE(soi.qty, 0) + COALESCE(dni.qty, 0) > 0\nORDER BY\n    brand,\n    item_code",
+ "ref_doctype": "Quotation",
+ "report_name": "Quotation To Delivery Details",
+ "report_type": "Query Report",
+ "roles": [
+  {
+   "role": "System Manager"
+  }
+ ],
+ "snapshot_report": 0,
+ "timeout": 0
+}

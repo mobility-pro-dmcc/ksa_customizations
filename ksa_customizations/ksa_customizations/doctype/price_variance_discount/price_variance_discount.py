@@ -129,4 +129,3 @@ Invoice: {invoice}"""
 				result[row.parent].append(row)
 				
 		return result
-

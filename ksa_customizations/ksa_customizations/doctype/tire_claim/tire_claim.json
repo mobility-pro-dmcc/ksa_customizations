@@ -1,0 +1,639 @@
+{
+ "actions": [],
+ "allow_import": 1,
+ "allow_rename": 1,
+ "autoname": "naming_series:",
+ "creation": "2026-11-30 13:19:51.687237",
+ "doctype": "DocType",
+ "editable_grid": 1,
+ "engine": "InnoDB",
+ "field_order": [
+  "naming_series",
+  "status",
+  "territory",
+  "inspection_center",
+  "selected",
+  "column_break_l4l87",
+  "techincal_inspector",
+  "inspection_date",
+  "received_on",
+  "warrenty_claim",
+  "warranty_activation_request",
+  "usage_value",
+  "compensated",
+  "customer_info_section",
+  "claim_customer",
+  "claim_customer_name",
+  "amend_customer_name",
+  "column_break_14",
+  "mobile_no",
+  "email_id",
+  "primary_address",
+  "car_info_section",
+  "car_model",
+  "column_break_jvdrg",
+  "plate_number",
+  "tire_info_section",
+  "item_code",
+  "item_name",
+  "brand",
+  "country_of_origin",
+  "load_index",
+  "speed_symbol",
+  "tire_category",
+  "column_break_25",
+  "dot",
+  "otd",
+  "rtd1",
+  "rtd2",
+  "rtd3",
+  "ratio",
+  "tire_position",
+  "warrenty_started_at",
+  "damage_info_section",
+  "section",
+  "type",
+  "detail",
+  "column_break_mj8ov",
+  "psi",
+  "bar",
+  "kpa",
+  "section_break_yhrzf",
+  "extra_technical_comment",
+  "amended_from",
+  "photos_section",
+  "attach_image_1",
+  "image_1",
+  "attach_image_2",
+  "image_2",
+  "attach_image_3",
+  "image_3",
+  "attach_image_4",
+  "image_4",
+  "attach_image_5",
+  "image_6",
+  "attach_image_6",
+  "image_5",
+  "column_break_t08th",
+  "attach_image_7",
+  "image_7",
+  "attach_image_8",
+  "image_8",
+  "attach_image_9",
+  "image_9",
+  "attach_image_10",
+  "image_10",
+  "attach_image_11",
+  "image_11",
+  "attach_image_12",
+  "image_12",
+  "stamp"
+ ],
+ "fields": [
+  {
+   "fieldname": "naming_series",
+   "fieldtype": "Select",
+   "in_list_view": 1,
+   "label": "Series",
+   "reqd": 1
+  },
+  {
+   "fieldname": "status",
+   "fieldtype": "Select",
+   "label": "Status",
+   "options": "New\nAccepted to LN\nRejected to LN\nCompensation Approved\nCompensation Refused",
+   "reqd": 1
+  },
+  {
+   "fieldname": "territory",
+   "fieldtype": "Link",
+   "in_list_view": 1,
+   "label": "Territory",
+   "options": "Territory",
+   "reqd": 1
+  },
+  {
+   "fieldname": "inspection_center",
+   "fieldtype": "Select",
+   "in_list_view": 1,
+   "label": "Inspection Center",
+   "options": "\nRiyadh\nJeddah",
+   "reqd": 1
+  },
+  {
+   "allow_on_submit": 1,
+   "default": "0",
+   "fieldname": "selected",
+   "fieldtype": "Check",
+   "label": "Claimed",
+   "no_copy": 1,
+   "read_only_depends_on": "eval:![\"hamzahl87@gmail.com\", \"ali.elshafeyat@gmail.com\"].includes(frappe.session.user)"
+  },
+  {
+   "fieldname": "column_break_l4l87",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "techincal_inspector",
+   "fieldtype": "Link",
+   "label": "Techincal Inspector",
+   "options": "Techincal Inspector",
+   "reqd": 1
+  },
+  {
+   "default": "Today",
+   "fieldname": "inspection_date",
+   "fieldtype": "Date",
+   "label": "Inspection Date",
+   "reqd": 1
+  },
+  {
+   "default": "Today",
+   "fieldname": "received_on",
+   "fieldtype": "Date",
+   "label": "Received On",
+   "reqd": 1
+  },
+  {
+   "fieldname": "warrenty_claim",
+   "fieldtype": "Select",
+   "label": "Warrenty Claim",
+   "options": "\nAccepted - \u0645\u0642\u0628\u0648\u0644\nRejected - \u0645\u0631\u0641\u0648\u0636\nGolden Warranty - \u0627\u0644\u0636\u0645\u0627\u0646 \u0627\u0644\u0630\u0647\u0628\u064a",
+   "reqd": 1
+  },
+  {
+   "depends_on": "eval:doc.warrenty_claim == 'Accepted - \u0645\u0642\u0628\u0648\u0644'",
+   "fieldname": "usage_value",
+   "fieldtype": "Currency",
+   "label": "Usage Value"
+  },
+  {
+   "allow_on_submit": 1,
+   "default": "0",
+   "fieldname": "compensated",
+   "fieldtype": "Check",
+   "label": "Compensated"
+  },
+  {
+   "fieldname": "customer_info_section",
+   "fieldtype": "Section Break",
+   "label": "Customer Info"
+  },
+  {
+   "fieldname": "claim_customer",
+   "fieldtype": "Link",
+   "label": "Customer",
+   "options": "Customer",
+   "reqd": 1
+  },
+  {
+   "fetch_from": "claim_customer.customer_name",
+   "fetch_if_empty": 1,
+   "fieldname": "claim_customer_name",
+   "fieldtype": "Data",
+   "label": "Customer Name",
+   "read_only_depends_on": "eval:!doc.amend_customer_name",
+   "reqd": 1
+  },
+  {
+   "default": "0",
+   "fieldname": "amend_customer_name",
+   "fieldtype": "Check",
+   "label": "Amend Customer Name"
+  },
+  {
+   "fieldname": "column_break_14",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "mobile_no",
+   "fieldtype": "Data",
+   "label": "Mobile No"
+  },
+  {
+   "fetch_from": "claim_customer.email_id",
+   "fieldname": "email_id",
+   "fieldtype": "Data",
+   "label": "Email Id",
+   "read_only": 1
+  },
+  {
+   "fetch_from": "claim_customer.primary_address",
+   "fieldname": "primary_address",
+   "fieldtype": "Text",
+   "label": "Primary Address",
+   "read_only": 1
+  },
+  {
+   "fieldname": "car_info_section",
+   "fieldtype": "Section Break",
+   "label": "Car Info"
+  },
+  {
+   "fieldname": "car_model",
+   "fieldtype": "Data",
+   "label": "Car Model"
+  },
+  {
+   "fieldname": "column_break_jvdrg",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "plate_number",
+   "fieldtype": "Data",
+   "label": "Plate Number"
+  },
+  {
+   "fieldname": "tire_info_section",
+   "fieldtype": "Section Break",
+   "label": "Tire Info"
+  },
+  {
+   "fieldname": "item_code",
+   "fieldtype": "Link",
+   "label": "Item Code",
+   "options": "Item",
+   "reqd": 1
+  },
+  {
+   "fetch_from": "item_code.item_name",
+   "fieldname": "item_name",
+   "fieldtype": "Data",
+   "label": "Item Name",
+   "read_only": 1,
+   "reqd": 1
+  },
+  {
+   "fetch_from": "item_code.brand",
+   "fieldname": "brand",
+   "fieldtype": "Data",
+   "label": "Brand",
+   "read_only": 1,
+   "reqd": 1
+  },
+  {
+   "fetch_from": "item_code.country_of_origin",
+   "fieldname": "country_of_origin",
+   "fieldtype": "Link",
+   "label": "Country of Origin",
+   "options": "Country",
+   "read_only": 1,
+   "reqd": 1
+  },
+  {
+   "fetch_from": "item_code.load_index",
+   "fieldname": "load_index",
+   "fieldtype": "Data",
+   "label": "Load Index",
+   "read_only": 1
+  },
+  {
+   "fetch_from": "item_code.speed_symbol",
+   "fieldname": "speed_symbol",
+   "fieldtype": "Data",
+   "label": "Speed Symbol",
+   "read_only": 1
+  },
+  {
+   "fieldname": "tire_category",
+   "fieldtype": "Select",
+   "label": "Tire Category",
+   "options": "\nPCR\nLTR\nTBR\nOTR"
+  },
+  {
+   "fieldname": "column_break_25",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "dot",
+   "fieldtype": "Data",
+   "label": "DOT",
+   "length": 4,
+   "reqd": 1
+  },
+  {
+   "fetch_from": "item_code.otd",
+   "fieldname": "otd",
+   "fieldtype": "Float",
+   "label": "OTD",
+   "non_negative": 1,
+   "read_only": 1
+  },
+  {
+   "fieldname": "rtd1",
+   "fieldtype": "Float",
+   "label": "RTD 1",
+   "non_negative": 1,
+   "reqd": 1
+  },
+  {
+   "fieldname": "rtd2",
+   "fieldtype": "Float",
+   "label": "RTD 2",
+   "reqd": 1
+  },
+  {
+   "fieldname": "rtd3",
+   "fieldtype": "Float",
+   "label": "RTD 3",
+   "reqd": 1
+  },
+  {
+   "default": "0",
+   "fieldname": "ratio",
+   "fieldtype": "Float",
+   "label": "Ratio (%)",
+   "precision": "1",
+   "read_only": 1,
+   "reqd": 1
+  },
+  {
+   "fieldname": "tire_position",
+   "fieldtype": "Select",
+   "hidden": 1,
+   "label": "Tire Position",
+   "options": "\nFL\nFR\nRL\nRR",
+   "read_only": 1
+  },
+  {
+   "fieldname": "warrenty_started_at",
+   "fieldtype": "Date",
+   "label": "Warrenty Started At",
+   "reqd": 1
+  },
+  {
+   "fieldname": "damage_info_section",
+   "fieldtype": "Section Break",
+   "label": "Damage Info"
+  },
+  {
+   "fieldname": "section",
+   "fieldtype": "Select",
+   "label": "Section",
+   "options": "\nTread - \u0627\u0644\u062f\u0639\u0633\u0629\nSidewall - \u0627\u0644\u062c\u0627\u0646\u0628\nBead - \u0627\u0644\u062d\u0627\u0641\u0629\nInner Liner - \u0627\u0644\u062c\u0632\u0621 \u0627\u0644\u062f\u0627\u062e\u0644\u064a\nGeneral - \u0639\u0627\u0645",
+   "reqd": 1
+  },
+  {
+   "fieldname": "type",
+   "fieldtype": "Link",
+   "label": "Type",
+   "options": "Tire Damage Type",
+   "reqd": 1
+  },
+  {
+   "fieldname": "detail",
+   "fieldtype": "Link",
+   "label": "Detail",
+   "options": "Tire Damage Detail",
+   "reqd": 1
+  },
+  {
+   "fieldname": "column_break_mj8ov",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "psi",
+   "fieldtype": "Float",
+   "label": "PSI"
+  },
+  {
+   "fieldname": "bar",
+   "fieldtype": "Float",
+   "label": "BAR"
+  },
+  {
+   "fieldname": "kpa",
+   "fieldtype": "Float",
+   "label": "KPA"
+  },
+  {
+   "fieldname": "section_break_yhrzf",
+   "fieldtype": "Section Break"
+  },
+  {
+   "fieldname": "extra_technical_comment",
+   "fieldtype": "Text",
+   "label": "Extra Technical Comment"
+  },
+  {
+   "fieldname": "photos_section",
+   "fieldtype": "Section Break",
+   "label": "Photos"
+  },
+  {
+   "fieldname": "attach_image_1",
+   "fieldtype": "Attach Image",
+   "label": "Attach 1"
+  },
+  {
+   "fieldname": "image_1",
+   "fieldtype": "Image",
+   "label": "Image 1",
+   "options": "attach_image_1"
+  },
+  {
+   "fieldname": "attach_image_2",
+   "fieldtype": "Attach Image",
+   "label": "Attach 2"
+  },
+  {
+   "fieldname": "image_2",
+   "fieldtype": "Image",
+   "label": "Image 2",
+   "options": "attach_image_2"
+  },
+  {
+   "fieldname": "attach_image_3",
+   "fieldtype": "Attach Image",
+   "label": "Attach 3"
+  },
+  {
+   "fieldname": "image_3",
+   "fieldtype": "Image",
+   "label": "Image 3",
+   "options": "attach_image_3"
+  },
+  {
+   "fieldname": "attach_image_4",
+   "fieldtype": "Attach Image",
+   "label": "Attach 4"
+  },
+  {
+   "fieldname": "image_4",
+   "fieldtype": "Image",
+   "label": "Image 4",
+   "options": "attach_image_4"
+  },
+  {
+   "fieldname": "column_break_t08th",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "attach_image_5",
+   "fieldtype": "Attach Image",
+   "label": "Attach 5"
+  },
+  {
+   "fieldname": "image_5",
+   "fieldtype": "Image",
+   "label": "Image 5",
+   "options": "attach_image_5"
+  },
+  {
+   "fieldname": "attach_image_6",
+   "fieldtype": "Attach Image",
+   "label": "Attach 6"
+  },
+  {
+   "fieldname": "image_6",
+   "fieldtype": "Image",
+   "label": "Image 6",
+   "options": "attach_image_6"
+  },
+  {
+   "fieldname": "attach_image_7",
+   "fieldtype": "Attach Image",
+   "label": "Attach 7"
+  },
+  {
+   "fieldname": "image_7",
+   "fieldtype": "Image",
+   "label": "Image 7",
+   "options": "attach_image_7"
+  },
+  {
+   "fieldname": "attach_image_8",
+   "fieldtype": "Attach Image",
+   "label": "Attach 8"
+  },
+  {
+   "fieldname": "image_8",
+   "fieldtype": "Image",
+   "label": "Image 8",
+   "options": "attach_image_8"
+  },
+  {
+   "default": "/files/lana_stamp.jpg",
+   "fieldname": "stamp",
+   "fieldtype": "Attach Image",
+   "hidden": 1,
+   "label": "Stamp"
+  },
+  {
+   "fieldname": "amended_from",
+   "fieldtype": "Link",
+   "label": "Amended From",
+   "no_copy": 1,
+   "options": "Tire Claim",
+   "print_hide": 1,
+   "read_only": 1
+  },
+  {
+   "fieldname": "amended_from",
+   "fieldtype": "Link",
+   "label": "Amended From",
+   "no_copy": 1,
+   "options": "Tire Claim",
+   "print_hide": 1,
+   "read_only": 1
+  },
+  {
+   "fieldname": "warranty_activation_request",
+   "fieldtype": "Link",
+   "label": "Warranty Activation Request",
+   "options": "Warranty Activation Request"
+  },
+  {
+   "fieldname": "attach_image_9",
+   "fieldtype": "Attach Image",
+   "label": "Attach 9"
+  },
+  {
+   "fieldname": "image_9",
+   "fieldtype": "Image",
+   "label": "Image 9",
+   "options": "attach_image_9"
+  },
+  {
+   "fieldname": "attach_image_10",
+   "fieldtype": "Attach Image",
+   "label": "Attach 10"
+  },
+  {
+   "fieldname": "image_10",
+   "fieldtype": "Image",
+   "label": "Image 10",
+   "options": "attach_image_10"
+  },
+  {
+   "fieldname": "attach_image_11",
+   "fieldtype": "Attach Image",
+   "label": "Attach 11"
+  },
+  {
+   "fieldname": "image_11",
+   "fieldtype": "Image",
+   "label": "Image 11",
+   "options": "attach_image_11"
+  },
+  {
+   "fieldname": "attach_image_12",
+   "fieldtype": "Attach Image",
+   "label": "Attach 12"
+  },
+  {
+   "fieldname": "image_12",
+   "fieldtype": "Image",
+   "label": "Image 12",
+   "options": "attach_image_12"
+  }
+ ],
+ "grid_page_length": 50,
+ "index_web_pages_for_search": 1,
+ "is_submittable": 1,
+ "links": [
+  {
+   "group": "Recoupment",
+   "link_doctype": "Stock Entry",
+   "link_fieldname": "tire_claim"
+  },
+  {
+   "group": "Recoupment",
+   "link_doctype": "Journal Entry",
+   "link_fieldname": "tire_claim"
+  },
+  {
+   "group": "Recoupment",
+   "link_doctype": "Sales Invoice",
+   "link_fieldname": "tire_claim"
+  }
+ ],
+ "modified": "2026-11-30 13:42:02.794866",
+ "modified_by": "Administrator",
+ "module": "Ksa Customizations",
+ "name": "Tire Claim",
+ "naming_rule": "By \"Naming Series\" field",
+ "owner": "Administrator",
+ "permissions": [
+  {
+   "amend": 1,
+   "cancel": 1,
+   "create": 1,
+   "delete": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "System Manager",
+   "share": 1,
+   "submit": 1,
+   "write": 1
+  }
+ ],
+ "row_format": "Dynamic",
+ "sort_field": "modified",
+ "sort_order": "DESC",
+ "states": [],
+ "track_changes": 1
+}

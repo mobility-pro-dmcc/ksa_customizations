@@ -1,0 +1,104 @@
+{
+ "add_total_row": 1,
+ "add_translate_data": 0,
+ "columns": [
+  {
+   "fieldname": "invoice_no",
+   "fieldtype": "Link",
+   "label": "Invoice No",
+   "options": "Sales Invoice",
+   "width": 150
+  },
+  {
+   "fieldname": "posting_date",
+   "fieldtype": "Date",
+   "label": "Date",
+   "options": "",
+   "width": 120
+  },
+  {
+   "fieldname": "customer",
+   "fieldtype": "Link",
+   "label": "Customer",
+   "options": "Customer",
+   "width": 100
+  },
+  {
+   "fieldname": "customer_name",
+   "fieldtype": "Data",
+   "label": "Customer Name",
+   "options": "",
+   "width": 250
+  },
+  {
+   "fieldname": "type",
+   "fieldtype": "Data",
+   "label": "Type",
+   "options": "",
+   "width": 110
+  },
+  {
+   "fieldname": "income_account",
+   "fieldtype": "Int",
+   "label": "Income Account",
+   "options": "",
+   "width": 120
+  },
+  {
+   "fieldname": "tax_account",
+   "fieldtype": "Int",
+   "label": "Tax Account",
+   "options": "",
+   "width": 120
+  },
+  {
+   "fieldname": "tax_rate",
+   "fieldtype": "Int",
+   "label": "Tax Rate",
+   "options": "",
+   "width": 120
+  },
+  {
+   "fieldname": "discount",
+   "fieldtype": "Int",
+   "label": "Discount",
+   "options": "",
+   "width": 120
+  }
+ ],
+ "creation": "2026-11-30 16:02:13.403404",
+ "disable_prepared_report_automation": 0,
+ "disabled": 0,
+ "docstatus": 0,
+ "doctype": "Report",
+ "doctype_to_sync": [],
+ "filters": [
+  {
+   "fieldname": "from_date",
+   "fieldtype": "Date",
+   "label": "From Date",
+   "mandatory": 1,
+   "wildcard_filter": 0
+  }
+ ],
+ "idx": 0,
+ "is_standard": "Yes",
+ "letter_head": null,
+ "modified": "2026-11-30 17:10:18.268054",
+ "modified_by": "Administrator",
+ "module": "Ksa Customizations",
+ "name": "Common Mistakes in Sales Invoice",
+ "owner": "Administrator",
+ "prepared_report": 0,
+ "query": "WITH\nincome_account_check AS (\n    SELECT DISTINCT si.name AS invoice_no, si.posting_date, si.customer, si.customer_name, 'Sales Invoice' AS type\n    FROM `tabSales Invoice Item` sii\n    INNER JOIN `tabSales Invoice` si ON sii.parent = si.name\n    INNER JOIN `tabItem` i ON sii.item_code = i.name\n    WHERE si.docstatus = 1 AND si.is_return = 0 AND si.is_debit_note = 0 AND is_opening = 'No'\n      AND sii.income_account NOT IN (SELECT default_income_account FROM tabCompany) AND i.is_fixed_asset = 0\n      AND si.posting_date >= %(from_date)s\n    UNION\n    SELECT DISTINCT si.name AS invoice_no, si.posting_date, si.customer, si.customer_name,\n      CASE\n          WHEN si.is_return = 1 THEN 'Credit Note'\n          WHEN si.is_debit_note = 1 THEN 'Debit Note'\n          ELSE NULL\n      END AS type\n    FROM `tabSales Invoice Item` sii\n    INNER JOIN `tabSales Invoice` si ON sii.parent = si.name\n    WHERE si.docstatus = 1 AND (si.is_return = 1 OR si.is_debit_note = 1)\n      AND sii.income_account != si.income_account\n      AND si.posting_date >= %(from_date)s\n),\ntax_account_check AS (\n    SELECT DISTINCT si.name AS invoice_no, si.posting_date, si.customer, si.customer_name,\n      IF(si.is_return = 0, 'Sales Invoice', 'Credit Note') AS type\n    FROM `tabSales Invoice Item` sii\n    INNER JOIN `tabSales Invoice` si ON sii.parent = si.name\n    INNER JOIN `tabSales Taxes and Charges` stc ON si.name = stc.parent AND stc.parenttype = 'Sales Invoice'\n      AND stc.idx = (SELECT MAX(idx) FROM `tabSales Taxes and Charges` WHERE parent = si.name AND parenttype = 'Sales Invoice')\n    WHERE si.docstatus = 1 AND si.is_debit_note = 0 AND is_opening = 'No' AND sii.item_code IS NOT NULL AND stc.tax_amount != 0\n      AND sii.income_account IN (\n      SELECT default_income_account AS account FROM tabCompany\n      UNION\n      SELECT default_sales_return_account AS account FROM `tabCompany`\n      )\n      AND stc.account_head NOT IN (\n      SELECT account_head FROM `tabSales Taxes and Charges`\n      WHERE parenttype = 'Sales Taxes and Charges Template' AND rate = 15\n        AND parent IN (SELECT name FROM `tabSales Taxes and Charges Template` WHERE disabled = 0 AND is_default = 1)\n      )\n      AND si.posting_date >= %(from_date)s\n    UNION\n    SELECT DISTINCT si.name AS invoice_no, si.posting_date, si.customer, si.customer_name,\n      CASE\n          WHEN si.is_return = 1 THEN 'Credit Note'\n          WHEN si.is_debit_note = 1 THEN 'Debit Note'\n          ELSE NULL\n      END AS type\n    FROM `tabSales Invoice Item` sii\n    INNER JOIN `tabSales Invoice` si ON sii.parent = si.name\n    INNER JOIN `tabSales Taxes and Charges` stc ON si.name = stc.parent AND stc.parenttype = 'Sales Invoice'\n      AND stc.idx = (SELECT MAX(idx) FROM `tabSales Taxes and Charges` WHERE parent = si.name AND parenttype = 'Sales Invoice')\n    WHERE si.docstatus = 1 AND (si.is_return = 1 OR si.is_debit_note = 1) AND stc.tax_amount != 0\n      AND sii.income_account NOT IN (\n      SELECT default_income_account AS account FROM tabCompany\n      UNION\n      SELECT default_sales_return_account AS account FROM `tabCompany`\n      )\n      AND stc.account_head NOT IN (\n      SELECT account_head FROM `tabSales Taxes and Charges`\n      WHERE parenttype = 'Sales Taxes and Charges Template' AND rate = 15\n        AND parent IN (SELECT name FROM `tabSales Taxes and Charges Template` WHERE disabled = 0 AND is_default = 0)\n      )\n      AND si.posting_date >= %(from_date)s\n),\ntax_rate_check AS (\n    SELECT DISTINCT si.name AS invoice_no, si.posting_date, si.customer, si.customer_name,\n      CASE\n          WHEN si.is_return = 1 THEN 'Credit Note'\n          WHEN si.is_debit_note = 1 THEN 'Debit Note'\n          ELSE 'Sales Invoice'\n      END AS type\n    FROM `tabSales Invoice Item` sii\n    INNER JOIN `tabSales Invoice` si ON sii.parent = si.name\n    INNER JOIN `tabCustomer` c ON si.customer = c.name AND c.nonsaudi_company = 0\n    LEFT JOIN `tabSales Taxes and Charges` stc ON si.name = stc.parent AND stc.parenttype = 'Sales Invoice'\n      AND stc.idx = (SELECT MAX(idx) FROM `tabSales Taxes and Charges` WHERE parent = si.name AND parenttype = 'Sales Invoice')\n    WHERE si.docstatus = 1 AND is_opening = 'No' AND sii.item_code IS NOT NULL\n      AND ROUND(COALESCE(stc.tax_amount, 0) / (si.grand_total - COALESCE(stc.tax_amount, 0)), 2) != 0.15\n      AND si.posting_date >= %(from_date)s\n),\ndiscount_gle AS (\n    SELECT voucher_no, SUM(debit - credit) AS amount\n    FROM `tabGL Entry`\n    WHERE is_cancelled = 0 AND voucher_type = 'Sales Invoice'\n      AND account IN (SELECT default_additional_discount_account FROM `tabCompany`)\n      AND posting_date >= %(from_date)s\n    GROUP BY voucher_no\n),\ndiscount_check AS (\n        SELECT DISTINCT si.name AS invoice_no, si.posting_date, si.customer, si.customer_name,\n      CASE\n          WHEN si.is_return = 1 THEN 'Credit Note'\n          WHEN si.is_debit_note = 1 THEN 'Debit Note'\n          ELSE 'Sales Invoice'\n      END AS type\n    FROM `tabSales Invoice` si\n    INNER JOIN discount_gle dgle ON si.name = dgle.voucher_no\n    WHERE si.docstatus = 1 AND ROUND(si.discount_amount, 2) != ROUND(COALESCE(dgle.amount, 0), 2)\n      AND si.posting_date >= %(from_date)s\n),\ninvoices AS (\n    SELECT * FROM income_account_check\n    UNION\n    SELECT * FROM tax_account_check\n    UNION\n    SELECT * FROM tax_rate_check\n    UNION\n    SELECT * FROM discount_check\n)\nSELECT inv.invoice_no, inv.posting_date, inv.customer, inv.customer_name, inv.type,\n    IF(iac.invoice_no IS NOT NULL, 1, NULL) AS income_account,\n    IF(tac.invoice_no IS NOT NULL, 1, NULL) AS tax_account,\n    IF(trc.invoice_no IS NOT NULL, 1, NULL) AS tax_rate,\n    IF(dc.invoice_no IS NOT NULL, 1, NULL) AS discount\nFROM invoices inv\nLEFT JOIN income_account_check iac ON inv.invoice_no = iac.invoice_no\nLEFT JOIN tax_account_check tac ON inv.invoice_no = tac.invoice_no\nLEFT JOIN tax_rate_check trc ON inv.invoice_no = trc.invoice_no\nLEFT JOIN discount_check dc ON inv.invoice_no = dc.invoice_no\nORDER BY inv.posting_date, inv.invoice_no",
+ "ref_doctype": "Sales Invoice",
+ "report_name": "Common Mistakes in Sales Invoice",
+ "report_type": "Query Report",
+ "roles": [
+  {
+   "role": "System Manager"
+  }
+ ],
+ "snapshot_report": 0,
+ "timeout": 0
+}

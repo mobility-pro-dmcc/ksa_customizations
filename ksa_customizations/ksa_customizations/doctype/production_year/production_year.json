@@ -1,0 +1,47 @@
+{
+ "actions": [],
+ "autoname": "field:production_year",
+ "creation": "2021-02-01 15:15:39.853553",
+ "doctype": "DocType",
+ "editable_grid": 1,
+ "engine": "InnoDB",
+ "field_order": [
+  "production_year"
+ ],
+ "fields": [
+  {
+   "fieldname": "production_year",
+   "fieldtype": "Data",
+   "label": "Production Year",
+   "unique": 1
+  }
+ ],
+ "grid_page_length": 50,
+ "index_web_pages_for_search": 1,
+ "links": [],
+ "modified": "2026-11-30 13:05:24.418198",
+ "modified_by": "Administrator",
+ "module": "Ksa Customizations",
+ "name": "Production Year",
+ "owner": "Administrator",
+ "permissions": [
+  {
+   "create": 1,
+   "delete": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "System Manager",
+   "share": 1,
+   "write": 1
+  }
+ ],
+ "quick_entry": 1,
+ "row_format": "Dynamic",
+ "sort_field": "modified",
+ "sort_order": "DESC",
+ "states": [],
+ "track_changes": 1
+}

@@ -1,0 +1,92 @@
+{
+ "add_total_row": 1,
+ "add_translate_data": 0,
+ "columns": [
+  {
+   "fieldname": "customer",
+   "fieldtype": "Link",
+   "label": "\u0627\u0644\u0639\u0645\u064a\u0644",
+   "options": "Customer",
+   "width": 100
+  },
+  {
+   "fieldname": "customer_name",
+   "fieldtype": "Data",
+   "label": "\u0627\u0633\u0645 \u0627\u0644\u0639\u0645\u064a\u0644",
+   "width": 300
+  },
+  {
+   "fieldname": "customer_group",
+   "fieldtype": "Link",
+   "label": "\u0645\u062c\u0645\u0648\u0639\u0629 \u0627\u0644\u0639\u0645\u064a\u0644",
+   "options": "Customer Group",
+   "width": 130
+  },
+  {
+   "fieldname": "sales_person",
+   "fieldtype": "Link",
+   "label": "\u0627\u0644\u0645\u0646\u062f\u0648\u0628",
+   "options": "Sales Person",
+   "width": 130
+  },
+  {
+   "fieldname": "disabled",
+   "fieldtype": "Check",
+   "label": "\u0645\u0648\u0642\u0648\u0641",
+   "width": 80
+  },
+  {
+   "fieldname": "balance",
+   "fieldtype": "Currency",
+   "label": "\u0627\u0644\u0631\u0635\u064a\u062f",
+   "width": 140
+  },
+  {
+   "fieldname": "received_amount",
+   "fieldtype": "Currency",
+   "label": "\u0627\u0644\u062a\u062d\u0635\u064a\u0644",
+   "width": 140
+  },
+  {
+   "fieldname": "remaining_balance",
+   "fieldtype": "Currency",
+   "label": "\u0627\u0644\u0645\u0628\u0644\u063a \u0627\u0644\u0645\u0631\u0627\u062f \u062a\u062d\u0635\u064a\u0644\u0647",
+   "width": 140
+  }
+ ],
+ "creation": "2026-11-30 16:02:13.852253",
+ "disable_prepared_report_automation": 0,
+ "disabled": 0,
+ "docstatus": 0,
+ "doctype": "Report",
+ "doctype_to_sync": [],
+ "filters": [
+  {
+   "fieldname": "date",
+   "fieldtype": "Date",
+   "label": "\u062a\u0627\u0631\u064a\u062e \u0627\u0644\u0631\u0635\u064a\u062f",
+   "mandatory": 1,
+   "wildcard_filter": 0
+  }
+ ],
+ "idx": 0,
+ "is_standard": "Yes",
+ "letter_head": null,
+ "modified": "2026-11-30 17:10:17.113018",
+ "modified_by": "Administrator",
+ "module": "Ksa Customizations",
+ "name": "Customer Balance vs Collection Comparison",
+ "owner": "Administrator",
+ "prepared_report": 0,
+ "query": "WITH\npayment_entry AS (\n\tSELECT\n\t\tparty AS customer,\n\t\tSUM(received_amount) AS received_amount\n\tFROM\n\t\t`tabPayment Entry`\n\tWHERE\n\t\tdocstatus = 1\n\tAND\n\t\tpayment_type = 'Receive'\n\tAND\n\t\tparty_type = 'Customer'\n\tAND\n\t\tposting_date > %(date)s\n\tGROUP BY\n\t\tparty\n),\ngl_entry AS (\n\tSELECT\n\t\tparty AS customer,\n\t\tSUM(debit) - SUM(credit) AS balance\n\tFROM\n\t\t`tabGL Entry`\n\tWHERE\n\t\tis_cancelled = 0\n\tAND\n\t\tparty_type = 'Customer'\n\t\tAND\n\t\t\tposting_date <= %(date)s\n\tGROUP BY\n\t\tparty\n)\nSELECT\n\tcustomer.name AS customer,\n\tcustomer.customer_name,\n\tcustomer.customer_group,\n\tcustomer.sales_person,\n\tcustomer.disabled,\n\tIFNULL(gl_entry.balance, 0) AS balance,\n    IFNULL(payment_entry.received_amount, 0) AS received_amount,\n    IF(IFNULL(gl_entry.balance, 0) - IFNULL(payment_entry.received_amount, 0) > 0, IFNULL(gl_entry.balance, 0) - IFNULL(payment_entry.received_amount, 0), 0) AS remaining_balance \nFROM\n\t`tabCustomer` customer\nLEFT JOIN\n\tgl_entry\nON\n\tcustomer.name = gl_entry.customer\nLEFT JOIN\n\tpayment_entry\nON\n\tcustomer.name = payment_entry.customer\nORDER BY\n    IF(IFNULL(gl_entry.balance, 0) - IFNULL(payment_entry.received_amount, 0) > 0, IFNULL(gl_entry.balance, 0) - IFNULL(payment_entry.received_amount, 0), 0) DESC,\n    IFNULL(gl_entry.balance, 0) DESC",
+ "ref_doctype": "GL Entry",
+ "report_name": "Customer Balance vs Collection Comparison",
+ "report_type": "Query Report",
+ "roles": [
+  {
+   "role": "System Manager"
+  }
+ ],
+ "snapshot_report": 0,
+ "timeout": 0
+}

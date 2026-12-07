@@ -1,0 +1,115 @@
+{
+ "add_total_row": 1,
+ "add_translate_data": 0,
+ "columns": [
+  {
+   "fieldname": "name",
+   "fieldtype": "Link",
+   "label": "Invoice ID",
+   "options": "Purchase Invoice",
+   "width": 150
+  },
+  {
+   "fieldname": "title",
+   "fieldtype": "Data",
+   "label": "Title",
+   "width": 110
+  },
+  {
+   "fieldname": "posting_date",
+   "fieldtype": "Date",
+   "label": "Posting Date",
+   "width": 100
+  },
+  {
+   "fieldname": "bill_no",
+   "fieldtype": "Data",
+   "label": "Supplier Invoice",
+   "width": 120
+  },
+  {
+   "fieldname": "bill_date",
+   "fieldtype": "Date",
+   "label": "Invoice Date",
+   "width": 100
+  },
+  {
+   "fieldname": "shipping_date",
+   "fieldtype": "Date",
+   "label": "Shipping Date",
+   "width": 100
+  },
+  {
+   "fieldname": "arrival_date",
+   "fieldtype": "Date",
+   "label": "Arrival Date",
+   "width": 100
+  },
+  {
+   "fieldname": "cntr_vol",
+   "fieldtype": "Int",
+   "label": "Volume",
+   "width": 100
+  },
+  {
+   "fieldname": "status",
+   "fieldtype": "Data",
+   "label": "Status",
+   "width": 100
+  },
+  {
+   "fieldname": "total_qty",
+   "fieldtype": "Int",
+   "label": "Total Qty",
+   "width": 100
+  },
+  {
+   "fieldname": "grand_total",
+   "fieldtype": "Currency",
+   "label": "Grand Total",
+   "width": 120
+  }
+ ],
+ "creation": "2026-11-30 16:02:13.246595",
+ "disable_prepared_report_automation": 0,
+ "disabled": 0,
+ "docstatus": 0,
+ "doctype": "Report",
+ "doctype_to_sync": [],
+ "filters": [
+  {
+   "fieldname": "from_date",
+   "fieldtype": "Date",
+   "label": "From Date",
+   "mandatory": 1,
+   "wildcard_filter": 0
+  },
+  {
+   "fieldname": "to_date",
+   "fieldtype": "Date",
+   "label": "To Date",
+   "mandatory": 1,
+   "wildcard_filter": 0
+  }
+ ],
+ "idx": 0,
+ "is_standard": "Yes",
+ "letter_head": null,
+ "modified": "2026-11-30 17:00:57.024899",
+ "modified_by": "Administrator",
+ "module": "Ksa Customizations",
+ "name": "Purchase Invoice Register",
+ "owner": "Administrator",
+ "prepared_report": 0,
+ "query": "SELECT name,\n       title,\n       posting_date,\n       bill_no,\n       bill_date,\n       shipping_date,\n       arrival_date,\n       cntr_vol,\n       status,\n       total_qty,\n       grand_total\nFROM `tabPurchase Invoice`\nWHERE docstatus != 2\n  AND update_stock = 0\n  AND is_return = 0\n  AND posting_date BETWEEN %(from_date)s AND %(to_date)s",
+ "ref_doctype": "Purchase Invoice",
+ "report_name": "Purchase Invoice Register",
+ "report_type": "Query Report",
+ "roles": [
+  {
+   "role": "System Manager"
+  }
+ ],
+ "snapshot_report": 0,
+ "timeout": 0
+}

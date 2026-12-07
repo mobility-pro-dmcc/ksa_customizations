@@ -1,0 +1,64 @@
+{
+ "add_total_row": 1,
+ "add_translate_data": 0,
+ "columns": [],
+ "creation": "2026-11-30 16:02:13.785292",
+ "disable_prepared_report_automation": 0,
+ "disabled": 0,
+ "docstatus": 0,
+ "doctype": "Report",
+ "doctype_to_sync": [],
+ "filters": [
+  {
+   "fieldname": "from_date",
+   "fieldtype": "Date",
+   "label": "From Date",
+   "mandatory": 1,
+   "wildcard_filter": 0
+  },
+  {
+   "fieldname": "to_date",
+   "fieldtype": "Date",
+   "label": "To Date",
+   "mandatory": 1,
+   "wildcard_filter": 0
+  },
+  {
+   "fieldname": "source_warehouse",
+   "fieldtype": "Link",
+   "label": "Source Warehouse",
+   "mandatory": 0,
+   "options": "Warehouse",
+   "wildcard_filter": 0
+  },
+  {
+   "fieldname": "final_destination",
+   "fieldtype": "Link",
+   "label": "Target Warehouse",
+   "mandatory": 0,
+   "options": "Warehouse",
+   "wildcard_filter": 0
+  }
+ ],
+ "idx": 0,
+ "is_standard": "Yes",
+ "letter_head": null,
+ "modified": "2026-11-30 17:10:17.299849",
+ "modified_by": "Administrator",
+ "module": "Ksa Customizations",
+ "name": "Daily Internal Transfers Summary",
+ "owner": "Administrator",
+ "prepared_report": 0,
+ "query": "WITH\ntransfer_expenses AS (\n    SELECT\n        jea.stock_entry,\n        SUM(jea.debit) AS debit\n    FROM\n        `tabJournal Entry Account` jea\n    INNER JOIN\n        `tabJournal Entry` je\n    ON\n        jea.parent = je.name\n    WHERE\n        jea.docstatus = 1\n        AND je.docstatus = 1\n        AND jea.stock_entry IS NOT NULL\n        AND jea.stock_entry != ''\n        AND jea.debit > 0\n        AND je.posting_date BETWEEN %(from_date)s AND %(to_date)s\n    GROUP BY\n        jea.stock_entry\n),\nstock_entry_detail_transfer AS (\n    SELECT\n        sed.parent AS stock_entry,\n        se.posting_date,\n        se.from_warehouse,\n        se.final_destination,\n        SUM(sed.qty) AS total_qty,\n        SUM(IF(i.item_group = 'Tires' and i.country_of_origin = 'China', sed.qty, 0)) AS china_tires_qty,\n        SUM(IF(i.item_group = 'Tires' and i.country_of_origin = 'Korea', sed.qty, 0)) AS korea_tires_qty,\n        SUM(IF(i.item_group = 'Tires' and i.country_of_origin = 'Thailand', sed.qty, 0)) AS thailand_tires_qty\n    FROM\n        `tabStock Entry Detail` sed\n    INNER JOIN\n        `tabStock Entry` se\n    ON\n        sed.parent = se.name\n    INNER JOIN\n        `tabItem` i\n    ON\n        sed.item_code = i.name\n    WHERE\n        sed.docstatus = 1\n        AND se.docstatus = 1\n        AND sed.t_warehouse IS NOT NULL\n        AND se.stock_entry_type = 'Material Transfer'\n        AND se.from_warehouse IS NOT NULL\n        AND se.from_warehouse != ''\n        AND se.final_destination IS NOT NULL\n        AND se.final_destination != ''\n        AND se.final_destination != se.from_warehouse\n        AND se.add_to_transit = 1\n        AND se.to_warehouse IS NOT NULL\n        AND se.posting_date BETWEEN %(from_date)s AND %(to_date)s\n        AND se.from_warehouse = %(source_warehouse)s\n        AND sed.s_warehouse = %(source_warehouse)s\n        AND se.final_destination = %(final_destination)s\n    GROUP BY\n        sed.parent,\n        se.posting_date,\n        se.final_destination\n)\nSELECT\n    sedt.posting_date,\n    sedt.from_warehouse,\n    sedt.final_destination,\n    SUM(sedt.total_qty) AS total_qty,\n    SUM(sedt.china_tires_qty) AS china_tires_qty,\n    SUM(sedt.korea_tires_qty) AS korea_tires_qty,\n    SUM(sedt.thailand_tires_qty) AS thailand_tires_qty,\n    COUNT(sedt.stock_entry) AS total_entries,\n    SUM(IFNULL(te.debit, 0)) AS transfer_cost,\n    SUM(IFNULL(te.debit, 0)) / SUM(sedt.total_qty) AS cost_per_unit,\n    SUM(IFNULL(te.debit, 0)) / COUNT(sedt.stock_entry) AS cost_per_entry\nFROM\n    stock_entry_detail_transfer sedt\nLEFT JOIN\n    transfer_expenses te\nON\n    sedt.stock_entry = te.stock_entry\nGROUP BY\n    sedt.posting_date,\n    sedt.from_warehouse,\n    sedt.final_destination",
+ "ref_doctype": "Stock Entry",
+ "report_name": "Daily Internal Transfers Summary",
+ "report_script": "# Build SQL WHERE conditions safely using a list\nwhere_clauses = []\n\nif filters.source_warehouse:\n\twhere_clauses.append(\"AND se.from_warehouse = %(source_warehouse)s\")\n\twhere_clauses.append(\"AND sed.s_warehouse = %(source_warehouse)s\")\n\nif filters.final_destination:\n\twhere_clauses.append(\"AND se.final_destination = %(final_destination)s\")\n\nwhere_clause = \"\\n\".join(where_clauses)\n\nquery = \"\"\"\n\tWITH transfer_expenses AS (\n\t\tSELECT\n\t\t\tjea.stock_entry,\n\t\t\tSUM(jea.debit) AS debit\n\t\tFROM `tabJournal Entry Account` jea\n\t\tINNER JOIN `tabJournal Entry` je ON jea.parent = je.name\n\t\tWHERE\n\t\t\tjea.docstatus = 1\n\t\t\tAND je.docstatus = 1\n\t\t\tAND jea.stock_entry IS NOT NULL AND jea.stock_entry != ''\n\t\t\tAND jea.debit > 0\n\t\t\tAND je.posting_date BETWEEN %(from_date)s AND %(to_date)s\n\t\tGROUP BY jea.stock_entry\n\t),\n\tstock_entry_detail_transfer AS (\n\t\tSELECT\n\t\t\tsed.parent AS stock_entry,\n\t\t\tse.posting_date,\n\t\t\tse.driver,\n\t\t\tse.from_warehouse,\n\t\t\tse.final_destination,\n\t\t\tse.transported_by_company_trucks,\n\t\t\tSUM(sed.qty) AS total_qty,\n\t\t\tSUM(IF(i.item_group = 'Tires' AND i.country_of_origin = 'China', sed.qty, 0)) AS china_tires_qty,\n\t\t\tSUM(IF(i.item_group = 'Tires' AND i.country_of_origin = 'Korea', sed.qty, 0)) AS korea_tires_qty,\n\t\t\tSUM(IF(i.item_group = 'Tires' AND i.country_of_origin = 'Thailand', sed.qty, 0)) AS thailand_tires_qty\n\t\tFROM\n\t\t\t`tabStock Entry Detail` sed\n\t\tINNER JOIN `tabStock Entry` se ON sed.parent = se.name\n\t\tINNER JOIN `tabItem` i ON sed.item_code = i.name\n\t\tWHERE\n\t\t\tsed.docstatus = 1 AND se.docstatus = 1\n\t\t\tAND sed.t_warehouse IS NOT NULL\n\t\t\tAND se.stock_entry_type = 'Material Transfer'\n\t\t\tAND se.from_warehouse IS NOT NULL AND se.from_warehouse != ''\n\t\t\tAND se.final_destination IS NOT NULL AND se.final_destination != ''\n\t\t\tAND se.final_destination != se.from_warehouse\n\t\t\tAND se.add_to_transit = 1\n\t\t\tAND se.to_warehouse IS NOT NULL\n\t\t\tAND se.posting_date BETWEEN %(from_date)s AND %(to_date)s\n\"\"\" + (\"\\n\" + where_clause if where_clause else \"\") + \"\"\"\n\t\tGROUP BY sed.parent, se.posting_date, se.final_destination\n\t)\n\tSELECT\n\t\tsedt.posting_date,\n\t\tsedt.from_warehouse,\n\t\tsedt.final_destination,\n\t\tsedt.transported_by_company_trucks,\n\t\tsedt.driver,\n\t\tsedt.stock_entry AS name,\n\t\tSUM(sedt.total_qty) AS total_qty,\n\t\tSUM(sedt.china_tires_qty) AS china_tires_qty,\n\t\tSUM(sedt.korea_tires_qty) AS korea_tires_qty,\n\t\tSUM(sedt.thailand_tires_qty) AS thailand_tires_qty,\n\t\tCOUNT(sedt.stock_entry) AS total_entries,\n\t\tSUM(IFNULL(te.debit, 0)) AS transfer_cost,\n\t\tSUM(IFNULL(te.debit, 0)) / SUM(sedt.total_qty) AS cost_per_unit,\n\t\tSUM(IFNULL(te.debit, 0)) / COUNT(sedt.stock_entry) AS cost_per_entry\n\tFROM\n\t\tstock_entry_detail_transfer sedt\n\tLEFT JOIN transfer_expenses te ON sedt.stock_entry = te.stock_entry\n\tGROUP BY sedt.posting_date, sedt.from_warehouse, sedt.final_destination, sedt.stock_entry\n\"\"\"\n\nresult = frappe.db.sql(query, {\n\t\"from_date\": filters.from_date,\n\t\"to_date\": filters.to_date,\n\t\"source_warehouse\": filters.source_warehouse,\n\t\"final_destination\": filters.final_destination\n}, as_dict=1)\n\ncolumns = [\n\t{\"label\": \"Date\", \"fieldname\": \"posting_date\", \"fieldtype\": \"Date\", \"width\": 110},\n\t{\"label\": \"Source Warehouse\", \"fieldname\": \"from_warehouse\", \"fieldtype\": \"Link\", \"options\": \"Warehouse\", \"width\": 180},\n\t{\"label\": \"Target Warehouse\", \"fieldname\": \"final_destination\", \"fieldtype\": \"Link\", \"options\": \"Warehouse\", \"width\": 180},\n\t{\"label\": \"Total Qty\", \"fieldname\": \"total_qty\", \"fieldtype\": \"Int\", \"width\": 110},\n\t{\"label\": \"Chinese Qty\", \"fieldname\": \"china_tires_qty\", \"fieldtype\": \"Int\", \"width\": 110},\n\t{\"label\": \"Korean Qty\", \"fieldname\": \"korea_tires_qty\", \"fieldtype\": \"Int\", \"width\": 110},\n\t{\"label\": \"Thai Qty\", \"fieldname\": \"thailand_tires_qty\", \"fieldtype\": \"Int\", \"width\": 110},\n\t{\"label\": \"Total Entries\", \"fieldname\": \"total_entries\", \"fieldtype\": \"Int\", \"width\": 110},\n\t{\"label\": \"Transfer Cost\", \"fieldname\": \"transfer_cost\", \"fieldtype\": \"Currency\", \"width\": 120},\n\t{\"label\": \"Cost / Unit\", \"fieldname\": \"cost_per_unit\", \"fieldtype\": \"Currency\", \"width\": 120},\n\t{\"label\": \"Cost / Entry\", \"fieldname\": \"cost_per_entry\", \"fieldtype\": \"Currency\", \"width\": 120},\n    {\"label\": \"Driver\", \"fieldname\": \"driver\", \"fieldtype\": \"Link\", \"options\": \"Driver\", \"width\": 180},\n\t{\"label\": \"Company Trucks?\", \"fieldname\": \"transported_by_company_trucks\", \"fieldtype\": \"Check\", \"width\": 120},\n\t{\"label\": \"Stock Entry\", \"fieldname\": \"name\", \"fieldtype\": \"Link\", \"options\":\"Stock Entry\", \"width\": 180}\n]\n\ndata = columns, result\n",
+ "report_type": "Script Report",
+ "roles": [
+  {
+   "role": "System Manager"
+  }
+ ],
+ "snapshot_report": 0,
+ "timeout": 0
+}

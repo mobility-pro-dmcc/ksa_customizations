@@ -293,11 +293,11 @@ def create_actual_landed_cost_voucher(purchase_receipt):
         frappe.throw(_("Purchase Receipt {0} must be submitted").format(purchase_receipt))
 
     # 1. Landed Cost Settings rows by account
-    categories = frappe.get_list("Landed Cost Expense Category", fields=["*"])
-    mapping = {}
-    for row in categories:
-        if row.expense_account:
-            mapping.setdefault(row.expense_account, row)
+    # categories = frappe.get_list("Landed Cost Expense Category", fields=["*"])
+    # mapping = {}
+    # for row in categories:
+    #     if row.expense_account:
+    #         mapping.setdefault(row.expense_account, row)
 
     # 2. Net amount (debit - credit) per account and category from the journal entries that reference the receipt
     has_category = frappe.get_meta("Journal Entry Account").has_field("landed_cost_category")
@@ -320,7 +320,10 @@ def create_actual_landed_cost_voucher(purchase_receipt):
     # 3. Only accounts marked include_in_lcv become rows of the voucher, with the category as description
     charges = []
     for m in movements:
-        row = mapping.get(m.account)
+        # row = mapping.get(m.account)
+        row = frappe.get_value(
+            "Landed Cost Expense Category", m.category, ["category", "category_en", "include_in_landed_cost_voucher"], as_dict=True
+        ) or { "category": m.category, "category_en": m.category, "include_in_landed_cost_voucher": False }
         if row and row.include_in_landed_cost_voucher and flt(m.amount):
             charges.append(
                 {
@@ -351,7 +354,7 @@ def create_actual_landed_cost_voucher(purchase_receipt):
     # 4. New voucher
     lcv = frappe.new_doc("Landed Cost Voucher")
     lcv.company = pr.company
-    lcv.posting_date = frappe.utils.today()
+    lcv.posting_date = pr.posting_date
     lcv.shipment = pr.title
     lcv.append(
         "purchase_receipts",

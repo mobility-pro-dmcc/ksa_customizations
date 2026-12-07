@@ -1,0 +1,104 @@
+{
+ "add_total_row": 1,
+ "add_translate_data": 0,
+ "columns": [
+  {
+   "fieldname": "customer",
+   "fieldtype": "Link",
+   "label": "Customer",
+   "options": "Customer",
+   "width": 100
+  },
+  {
+   "fieldname": "customer_name",
+   "fieldtype": "Data",
+   "label": "Customer Name",
+   "options": "",
+   "width": 280
+  },
+  {
+   "fieldname": "customer_group",
+   "fieldtype": "Link",
+   "label": "Customer Group",
+   "options": "Customer Group",
+   "width": 150
+  },
+  {
+   "fieldname": "sales_person",
+   "fieldtype": "Link",
+   "label": "Sales Person",
+   "options": "Sales Person",
+   "width": 120
+  },
+  {
+   "fieldname": "item_group",
+   "fieldtype": "Link",
+   "label": "Item Group",
+   "options": "Item Group",
+   "width": 100
+  },
+  {
+   "fieldname": "origin",
+   "fieldtype": "Link",
+   "label": "Origin",
+   "options": "Country",
+   "width": 100
+  },
+  {
+   "fieldname": "payment_amount",
+   "fieldtype": "Currency",
+   "label": "Payment Amount",
+   "options": "",
+   "width": 150
+  },
+  {
+   "fieldname": "payment_period",
+   "fieldtype": "Currency",
+   "label": "Payment Period",
+   "options": "",
+   "width": 150
+  }
+ ],
+ "creation": "2026-11-30 16:02:13.262941",
+ "disable_prepared_report_automation": 0,
+ "disabled": 0,
+ "docstatus": 0,
+ "doctype": "Report",
+ "doctype_to_sync": [],
+ "filters": [
+  {
+   "fieldname": "from_date",
+   "fieldtype": "Date",
+   "label": "From",
+   "mandatory": 1,
+   "wildcard_filter": 0
+  },
+  {
+   "fieldname": "to_date",
+   "fieldtype": "Date",
+   "label": "To",
+   "mandatory": 1,
+   "wildcard_filter": 0
+  }
+ ],
+ "idx": 0,
+ "is_standard": "Yes",
+ "letter_head": null,
+ "modified": "2026-11-30 17:10:18.675487",
+ "modified_by": "Administrator",
+ "module": "Ksa Customizations",
+ "name": "Customer Collection Analysis",
+ "owner": "Administrator",
+ "prepared_report": 0,
+ "query": "WITH\npayment_entry AS (\n    SELECT name,\n           sales_person\n    FROM `tabPayment Entry`\n    WHERE docstatus = 1\n        AND payment_type = 'Receive'\n        AND party_type = 'Customer'\n        AND posting_date BETWEEN %(from_date)s AND %(to_date)s\n),\nagainst_vouchers AS (\n    SELECT posting_date,\n           voucher_type,\n           voucher_no,\n           SUM(CASE WHEN party_type = 'Customer' THEN debit - credit ELSE 0 END) AS grand_total\n    FROM `tabGL Entry`\n    WHERE is_cancelled = 0\n      AND voucher_no IN (\n        SELECT DISTINCT against_voucher_no\n        FROM `tabPayment Ledger Entry`\n        WHERE delinked = 0\n          AND voucher_type = 'Payment Entry'\n          AND posting_date BETWEEN %(from_date)s AND %(to_date)s\n      )\n    GROUP BY posting_date, voucher_type, voucher_no\n\n),\nsales_invoices AS (\n    SELECT sii.parent AS sales_invoice,\n           i.item_group,\n           i.country_of_origin AS origin,\n           SUM(sii.custom_total_amount) AS total_amount\n    FROM `tabSales Invoice Item` sii\n    INNER JOIN `tabSales Invoice` si ON sii.parent = si.name\n    INNER JOIN `tabItem` i ON sii.item_code = i.name\n    WHERE sii.docstatus = 1\n      AND sii.parent IN (\n        SELECT voucher_no FROM against_vouchers\n      )\n    GROUP BY sii.parent, i.item_group, i.country_of_origin\n),\ntemp_tab AS (\n    SELECT\n        av.posting_date AS against_voucher_date,\n        av.voucher_type AS against_voucher_type,\n        av.voucher_no AS against_voucher_no,\n        c.name AS customer,\n        c.customer_name,\n        c.customer_group,\n        pe.sales_person,\n        IF(\n            ple.posting_date >= av.posting_date,\n            DATEDIFF(ple.posting_date, av.posting_date),\n            DATEDIFF(ple.posting_date, av.posting_date)\n        ) AS payment_period,\n        SUM(ple.amount) * -1 AS amount\n    FROM `tabPayment Ledger Entry` ple\n    INNER JOIN `tabCustomer` c ON ple.party = c.name\n    INNER JOIN payment_entry pe ON ple.voucher_no = pe.name\n    LEFT JOIN against_vouchers av\n        ON ple.against_voucher_no = av.voucher_no\n    WHERE ple.delinked = 0\n        AND ple.voucher_type = 'Payment Entry'\n        AND ple.posting_date BETWEEN %(from_date)s AND %(to_date)s\n    GROUP BY av.voucher_type, av.voucher_no\n),\nfinal_tab AS (\n    SELECT tt.against_voucher_date,\n           tt.against_voucher_type,\n           tt.against_voucher_no,\n           tt.customer,\n           tt.customer_name,\n           tt.customer_group,\n           tt.sales_person,\n           si.item_group,\n           si.origin,\n           tt.payment_period,\n           (tt.amount / av.grand_total) * IFNULL(si.total_amount, av.grand_total) AS amount\n    FROM temp_tab tt\n    LEFT JOIN against_vouchers av\n        ON tt.against_voucher_no = av.voucher_no AND tt.against_voucher_type = av.voucher_type\n    LEFT JOIN sales_invoices si\n        ON tt.against_voucher_no = si.sales_invoice AND tt.against_voucher_type = 'Sales Invoice'\n)\nSELECT customer,\n       customer_name,\n       customer_group,\n       sales_person,\n       item_group,\n       origin,\n       SUM(amount) AS payment_amount,\n       SUM(amount * payment_period) / SUM(amount) AS payment_period\nFROM final_tab\nGROUP BY customer, item_group, origin\nHAVING ROUND(SUM(amount)) <> 0\n",
+ "ref_doctype": "Payment Ledger Entry",
+ "report_name": "Customer Collection Analysis",
+ "report_type": "Query Report",
+ "roles": [
+  {
+   "role": "System Manager"
+  }
+ ],
+ "snapshot_report": 0,
+ "timeout": 0
+}

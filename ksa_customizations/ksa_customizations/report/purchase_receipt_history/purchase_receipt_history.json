@@ -1,0 +1,103 @@
+{
+ "add_total_row": 0,
+ "add_translate_data": 0,
+ "columns": [
+  {
+   "fieldname": "PurchaseName",
+   "fieldtype": "Data",
+   "label": "Purchase ID",
+   "width": 150
+  },
+  {
+   "fieldname": "Date",
+   "fieldtype": "Date",
+   "label": "Date",
+   "width": 150
+  },
+  {
+   "fieldname": "ItemCode",
+   "fieldtype": "Data",
+   "label": "Item Code",
+   "width": 150
+  },
+  {
+   "fieldname": "ItemName",
+   "fieldtype": "Data",
+   "label": "Item Name",
+   "width": 0
+  },
+  {
+   "fieldname": "Brand",
+   "fieldtype": "Data",
+   "label": "Brand",
+   "width": 150
+  },
+  {
+   "fieldname": "Oragin",
+   "fieldtype": "Data",
+   "label": "Origin",
+   "width": 150
+  },
+  {
+   "fieldname": "title",
+   "fieldtype": "Data",
+   "label": "Title",
+   "width": 150
+  },
+  {
+   "fieldname": "QTY",
+   "fieldtype": "Int",
+   "label": "Qty",
+   "width": 150
+  },
+  {
+   "fieldname": "CostPerUnit",
+   "fieldtype": "Data",
+   "label": "Cost Per Unit",
+   "width": 150
+  }
+ ],
+ "creation": "2026-11-30 16:02:13.823558",
+ "disable_prepared_report_automation": 0,
+ "disabled": 0,
+ "docstatus": 0,
+ "doctype": "Report",
+ "doctype_to_sync": [],
+ "filters": [
+  {
+   "fieldname": "from_date",
+   "fieldtype": "Date",
+   "label": "From Date",
+   "mandatory": 1,
+   "options": "",
+   "wildcard_filter": 0
+  },
+  {
+   "fieldname": "to_date",
+   "fieldtype": "Date",
+   "label": "To Date",
+   "mandatory": 1,
+   "wildcard_filter": 0
+  }
+ ],
+ "idx": 0,
+ "is_standard": "Yes",
+ "letter_head": null,
+ "modified": "2026-11-30 17:10:17.187728",
+ "modified_by": "Administrator",
+ "module": "Ksa Customizations",
+ "name": "Purchase Receipt History",
+ "owner": "Administrator",
+ "prepared_report": 0,
+ "query": "select pr.name as PurchaseName ,sle.posting_date as Date,item.item_code as ItemCode,item.item_name as ItemName,item.brand as Brand , item.country_of_origin as Oragin ,pr.title as Title ,sum(actual_qty)QTY ,round(sum(sle.stock_value_difference)/sum(actual_qty),2) as CostPerUnit from `tabStock Ledger Entry` as sle\r\njoin `tabItem` as item on item.name=sle.item_code\r\njoin `tabPurchase Receipt` pr on pr.name=sle.voucher_no\r\nwhere item.item_group='Tires'\r\nand sle.is_cancelled=0\r\nand sle.posting_date BETWEEN %(from_date)s AND %(to_date)s\r\nGROUP BY pr.name,sle.posting_date,item.item_code,item.item_name,item.brand, item.country_of_origin,pr.title\r\n\r\n",
+ "ref_doctype": "Stock Ledger Entry",
+ "report_name": "Purchase Receipt History",
+ "report_type": "Query Report",
+ "roles": [
+  {
+   "role": "System Manager"
+  }
+ ],
+ "snapshot_report": 0,
+ "timeout": 0
+}

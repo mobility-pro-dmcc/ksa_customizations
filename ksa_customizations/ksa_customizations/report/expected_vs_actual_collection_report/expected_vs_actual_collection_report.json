@@ -1,0 +1,93 @@
+{
+ "add_total_row": 1,
+ "add_translate_data": 0,
+ "columns": [
+  {
+   "fieldname": "customer",
+   "fieldtype": "Link",
+   "label": "Customer",
+   "options": "Customer",
+   "width": 100
+  },
+  {
+   "fieldname": "customer_name",
+   "fieldtype": "Data",
+   "label": "Customer Name",
+   "width": 350
+  },
+  {
+   "fieldname": "customer_group",
+   "fieldtype": "Link",
+   "label": "Customer Group",
+   "options": "Customer Group",
+   "width": 140
+  },
+  {
+   "fieldname": "sales_person",
+   "fieldtype": "Link",
+   "label": "Sales Person",
+   "options": "Sales Person",
+   "width": 140
+  },
+  {
+   "fieldname": "expected_payment",
+   "fieldtype": "Currency",
+   "label": "Expected Payment",
+   "width": 140
+  },
+  {
+   "fieldname": "actual_payment",
+   "fieldtype": "Currency",
+   "label": "Actual Payment",
+   "width": 140
+  },
+  {
+   "fieldname": "difference",
+   "fieldtype": "Currency",
+   "label": "+/-",
+   "width": 140
+  }
+ ],
+ "creation": "2026-11-30 16:02:13.837781",
+ "disable_prepared_report_automation": 0,
+ "disabled": 0,
+ "docstatus": 0,
+ "doctype": "Report",
+ "doctype_to_sync": [],
+ "filters": [
+  {
+   "fieldname": "from_date",
+   "fieldtype": "Date",
+   "label": "From",
+   "mandatory": 1,
+   "wildcard_filter": 0
+  },
+  {
+   "fieldname": "to_date",
+   "fieldtype": "Date",
+   "label": "To",
+   "mandatory": 1,
+   "wildcard_filter": 0
+  }
+ ],
+ "idx": 0,
+ "is_standard": "Yes",
+ "letter_head": null,
+ "modified": "2026-11-30 17:10:17.150541",
+ "modified_by": "Administrator",
+ "module": "Ksa Customizations",
+ "name": "Expected vs Actual Collection Report",
+ "owner": "Administrator",
+ "prepared_report": 0,
+ "query": "WITH\nexpected_collection AS (\n    SELECT\n        cp_detail.customer,\n        SUM(cp_detail.expected_payment) AS expected_payment\n    FROM\n        `tabCollection Plan Detail` cp_detail\n    INNER JOIN\n        `tabCollection Plan` cp\n    ON\n        cp_detail.parent = cp.name \n    WHERE\n        cp.docstatus = 1\n        AND cp_detail.docstatus = 1\n        AND cp_detail.expected_payment > 0\n        AND cp.date BETWEEN %(from_date)s AND %(to_date)s\n    GROUP BY\n        cp_detail.customer\n),\nactual_collection AS (\n    SELECT\n        party AS customer,\n        SUM(received_amount) AS actual_payment\n    FROM\n        `tabPayment Entry`\n    WHERE\n        docstatus = 1\n        AND payment_type = 'Receive'\n        AND party_type = 'Customer'\n        AND posting_date BETWEEN %(from_date)s AND %(to_date)s\n    GROUP BY\n        party\n),\ncustomer AS (\n    SELECT\n        name AS customer,\n        customer_name,\n        customer_group,\n        sales_person\n    FROM\n        `tabCustomer`\n)\nSELECT\n    cust.customer,\n    cust.customer_name,\n    cust.customer_group,\n    cust.sales_person,\n    IFNULL(ec.expected_payment, 0) AS expected_payment,\n    IFNULL(ac.actual_payment, 0) AS actual_payment,\n    IFNULL(ac.actual_payment, 0) - IFNULL(ec.expected_payment, 0) AS difference\nFROM\n    customer cust\nLEFT JOIN\n    expected_collection ec\nON\n    cust.customer = ec.customer\nLEFT JOIN\n    actual_collection ac\nON\n    cust.customer = ac.customer\nWHERE\n    IFNULL(ec.expected_payment, 0) + IFNULL(ac.actual_payment, 0) > 0\nORDER BY\n    IFNULL(ec.expected_payment, 0) DESC,\n    IFNULL(ac.actual_payment, 0)",
+ "ref_doctype": "Payment Entry",
+ "report_name": "Expected vs Actual Collection Report",
+ "report_type": "Query Report",
+ "roles": [
+  {
+   "role": "System Manager"
+  }
+ ],
+ "snapshot_report": 0,
+ "timeout": 0
+}

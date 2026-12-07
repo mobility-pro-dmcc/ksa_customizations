@@ -1,0 +1,94 @@
+{
+ "add_total_row": 1,
+ "add_translate_data": 0,
+ "columns": [
+  {
+   "fieldname": "posting_date",
+   "fieldtype": "Date",
+   "label": "Date",
+   "width": 120
+  },
+  {
+   "fieldname": "voucher_type",
+   "fieldtype": "Data",
+   "label": "Voucher Type",
+   "options": "",
+   "width": 120
+  },
+  {
+   "fieldname": "voucher_no",
+   "fieldtype": "Dynamic Link",
+   "label": "Voucher No",
+   "options": "Voucher Type",
+   "width": 200
+  },
+  {
+   "fieldname": "source_warehouse",
+   "fieldtype": "Link",
+   "label": "Source Warehouse",
+   "options": "Warehouse",
+   "width": 250
+  },
+  {
+   "fieldname": "final_destination",
+   "fieldtype": "Data",
+   "label": "Final Destination",
+   "options": "",
+   "width": 250
+  },
+  {
+   "fieldname": "total_qty",
+   "fieldtype": "Int",
+   "label": "Total Qty",
+   "width": 120
+  },
+  {
+   "fieldname": "total_cost",
+   "fieldtype": "Currency",
+   "label": "Total Cost",
+   "width": 120
+  }
+ ],
+ "creation": "2026-11-30 16:02:13.754871",
+ "disable_prepared_report_automation": 0,
+ "disabled": 0,
+ "docstatus": 0,
+ "doctype": "Report",
+ "doctype_to_sync": [],
+ "filters": [
+  {
+   "fieldname": "from_date",
+   "fieldtype": "Date",
+   "label": "From Date",
+   "mandatory": 1,
+   "wildcard_filter": 0
+  },
+  {
+   "fieldname": "to_date",
+   "fieldtype": "Date",
+   "label": "To Date",
+   "mandatory": 1,
+   "wildcard_filter": 0
+  }
+ ],
+ "idx": 0,
+ "is_standard": "Yes",
+ "letter_head": null,
+ "modified": "2026-11-30 17:10:17.377245",
+ "modified_by": "Administrator",
+ "module": "Ksa Customizations",
+ "name": "Outward Stock Movement Summary",
+ "owner": "Administrator",
+ "prepared_report": 0,
+ "query": "WITH\nexpenses AS (\n    SELECT\n        'Stock Entry' AS voucher_type,\n        jea.stock_entry AS voucher_no,\n        SUM(jea.debit) AS debit\n    FROM\n        `tabJournal Entry Account` jea\n    INNER JOIN\n        `tabJournal Entry` je\n    ON\n        jea.parent = je.name\n    WHERE\n        jea.docstatus = 1\n        AND je.docstatus = 1\n        AND jea.stock_entry IS NOT NULL\n        AND jea.stock_entry != ''\n        AND jea.debit > 0\n        AND je.posting_date BETWEEN %(from_date)s AND %(to_date)s\n    GROUP BY\n        jea.stock_entry\n    UNION ALL\n    SELECT\n        jea.reference_type AS voucher_type,\n        jea.reference_name AS voucher_no,\n        SUM(jea.debit) AS debit\n    FROM\n        `tabJournal Entry Account` jea\n    INNER JOIN\n        `tabJournal Entry` je\n    ON\n        jea.parent = je.name\n    WHERE\n        jea.docstatus = 1\n        AND je.docstatus = 1\n        AND jea.reference_type = 'Delivery Note'\n        AND jea.reference_name IS NOT NULL\n        AND jea.reference_name != ''\n        AND jea.debit > 0\n        AND je.posting_date BETWEEN %(from_date)s AND %(to_date)s\n    GROUP BY\n        jea.reference_name\n),\nstock_moves AS (\n    SELECT\n        name AS voucher_no,\n        'Stock Entry' AS voucher_type,\n        posting_date,\n        from_warehouse AS source_warehouse,\n        final_destination,\n        total_quantity AS total_qty\n    FROM\n        `tabStock Entry`\n    WHERE\n        docstatus = 1\n        AND from_warehouse IS NOT NULL\n        AND to_warehouse IS NOT NULL\n        AND final_destination IS NOT NULL\n        AND final_destination != ''\n        AND stock_entry_type = 'Material Transfer'\n        AND add_to_transit = 1\n        AND final_destination != from_warehouse\n        AND posting_date BETWEEN %(from_date)s AND %(to_date)s\n    UNION ALL\n    SELECT\n        name AS voucher_no,\n        'Delivery Note' AS voucher_type,\n        posting_date,\n        set_warehouse AS source_warehouse,\n        territory AS final_destination,\n        total_qty\n    FROM\n        `tabDelivery Note`\n    WHERE\n        docstatus = 1\n        AND is_return = 0\n        AND posting_date BETWEEN %(from_date)s AND %(to_date)s\n)\nSELECT\n    sm.posting_date,\n    sm.voucher_type,\n    sm.voucher_no,\n    sm.source_warehouse,\n    sm.final_destination,\n    SUM(sm.total_qty) AS total_qty,\n    IFNULL(SUM(e.debit), 0) AS total_cost\nFROM\n    stock_moves sm\nLEFT JOIN\n    expenses e\nON\n    sm.voucher_no = e.voucher_no\n    AND sm.voucher_type = e.voucher_type\nGROUP BY\n    sm.voucher_no,\n    sm.voucher_type,\n    sm.posting_date,\n    sm.source_warehouse,\n    sm.final_destination\nORDER BY\n    sm.posting_date,\n    sm.voucher_type,\n    sm.voucher_no",
+ "ref_doctype": "Stock Ledger Entry",
+ "report_name": "Outward Stock Movement Summary",
+ "report_type": "Query Report",
+ "roles": [
+  {
+   "role": "System Manager"
+  }
+ ],
+ "snapshot_report": 0,
+ "timeout": 0
+}

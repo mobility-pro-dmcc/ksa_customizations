@@ -1,0 +1,33 @@
+{
+ "add_total_row": 0,
+ "add_translate_data": 0,
+ "columns": [],
+ "creation": "2026-11-30 16:02:13.341939",
+ "disable_prepared_report_automation": 0,
+ "disabled": 0,
+ "docstatus": 0,
+ "doctype": "Report",
+ "doctype_to_sync": [],
+ "filters": [],
+ "idx": 0,
+ "is_standard": "Yes",
+ "javascript": "frappe.query_reports[\"Cancelled & Lost Order Summary\"] = {\n    \"filters\": [\n        {\n            \"fieldname\": \"from_date\",\n            \"label\": __(\"From Date\"),\n            \"fieldtype\": \"Date\",\n            \"reqd\": 1\n        },\n        {\n            \"fieldname\": \"to_date\",\n            \"label\": __(\"To Date\"),\n            \"fieldtype\": \"Date\",\n            \"reqd\": 1\n        }\n    ],\n    \n    \n};",
+ "letter_head": null,
+ "modified": "2026-11-30 17:10:18.454605",
+ "modified_by": "Administrator",
+ "module": "Ksa Customizations",
+ "name": "Cancelled & Lost Order Summary",
+ "owner": "Administrator",
+ "prepared_report": 0,
+ "ref_doctype": "Quotation",
+ "report_name": "Cancelled & Lost Order Summary",
+ "report_script": "def get_columns(data):\r\n    # Extract unique country names from the data\r\n    # Skip the last row (grand total) when getting country list\r\n    if data and len(data) > 1:\r\n        # Get all keys from the first data row that are not standard fields\r\n        sample_row = data[0]\r\n        countries = []\r\n        for key in sample_row.keys():\r\n            if key not in ['customer_name', 'customer_group', 'total_voucher_count', 'voucher_number', 'warehouse']:\r\n                countries.append(key)\r\n        countries.sort()\r\n    else:\r\n        countries = []\r\n    \r\n    columns = [\r\n        {\r\n            \"label\": \"Voucher Number\",\r\n            \"fieldname\": \"voucher_number\",\r\n            \"fieldtype\": \"Link\",\r\n            \"options\": \"Quotation\",\r\n            \"width\": 200\r\n        },\r\n        {\r\n            \"label\": \"Warehouse\",\r\n            \"fieldname\": \"warehouse\",\r\n            \"fieldtype\": \"Link\",\r\n            \"options\": \"Warehouse\",\r\n            \"width\": 200\r\n        },\r\n        {\r\n            \"label\": \"Customer Name\",\r\n            \"fieldname\": \"customer_name\",\r\n            \"fieldtype\": \"Data\",\r\n            \"width\": 200\r\n        },\r\n        {\r\n            \"label\": \"Customer Group\",\r\n            \"fieldname\": \"customer_group\",\r\n            \"fieldtype\": \"Data\",\r\n            \"width\": 150\r\n        }\r\n    ]\r\n    \r\n    # Add dynamic country columns\r\n    for country in countries:\r\n        columns.append({\r\n            \"label\": country,\r\n            \"fieldname\": country,\r\n            \"fieldtype\": \"Float\",\r\n            \"width\": 120,\r\n            \"precision\": 2\r\n        })\r\n    \r\n    # Add total column\r\n    columns.append({\r\n        \"label\": \"Total Vouchers(concelled,Lost)\",\r\n        \"fieldname\": \"total_voucher_count\",\r\n        \"fieldtype\": \"Int\",\r\n        \"width\": 200\r\n    })\r\n    \r\n    return columns\r\n\r\ndef get_data(filters):\r\n    from_date = filters.get('from_date')\r\n    to_date = filters.get('to_date')\r\n    sql = f\"\"\" SELECT\r\n        q.name voucher_number,\r\n        q.customer_name,\r\n        q.customer_group,\r\n        qi.warehouse,\r\n        i.country_of_origin,\r\n        count(distinct qi.parent) as voucher_count,\r\n        sum(qi.qty) as qty\r\n    FROM tabQuotation q\r\n        JOIN `tabQuotation Item` qi ON q.name = qi.parent\r\n        JOIN tabItem i ON i.name = qi.item_code\r\n    WHERE q.status in('Cancelled','Lost') AND q.name NOT IN (SELECT amended_from FROM tabQuotation where amended_from is not null) \r\n    and  transaction_date between '{from_date}' and '{to_date}'\r\n    GROUP BY q.name,\r\n        q.customer_name,\r\n        q.customer_group,\r\n        qi.warehouse,\r\n        i.country_of_origin\r\n    \"\"\"\r\n    \r\n    quotation_data = frappe.db.sql(sql, as_dict=True)\r\n    \r\n    # Get unique countries for columns\r\n    countries = sorted(list(set(row['country_of_origin'] for row in quotation_data)))\r\n    \r\n    # Create pivot dictionary\r\n    pivot_dict = {}\r\n    \r\n    # Initialize grand total row\r\n    grand_total = {\r\n        'voucher_number':'GRAND TOTAL',\r\n        'customer_name': '',\r\n        'customer_group': '',\r\n        'warehouse':'',\r\n        'total_voucher_count': 0\r\n    }\r\n    for c in countries:\r\n        grand_total[c] = 0\r\n    \r\n    for row in quotation_data:\r\n        customer_key = (row['customer_name'], row['customer_group'],row['voucher_number'],row['warehouse'])\r\n        country = row['country_of_origin']\r\n        qty = row['qty']\r\n        voucher_count = row['voucher_count']\r\n        \r\n        if customer_key not in pivot_dict:\r\n            pivot_dict[customer_key] = {\r\n                'voucher_number':row['voucher_number'],\r\n                'customer_name': row['customer_name'],\r\n                'customer_group': row['customer_group'],\r\n                'warehouse':row['warehouse'],\r\n                'total_voucher_count': 0\r\n            }\r\n            # Initialize all country columns\r\n            for c in countries:\r\n                pivot_dict[customer_key][c] = 0\r\n        \r\n        # Set the qty for this country (not voucher_count)\r\n        pivot_dict[customer_key][country] = qty\r\n        # Add voucher_count to customer total (not qty)\r\n        pivot_dict[customer_key]['total_voucher_count'] = pivot_dict[customer_key]['total_voucher_count'] + voucher_count\r\n        \r\n        # Add qty to grand total for this country\r\n        grand_total[country] = grand_total[country] + qty\r\n        # Add voucher_count to grand total\r\n        grand_total['total_voucher_count'] = grand_total['total_voucher_count'] + voucher_count\r\n    \r\n    # Convert to list and add grand total at the end\r\n    result = list(pivot_dict.values())\r\n    result.append(grand_total)\r\n    \r\n    return result\r\n    \r\ndata=get_data(filters) \r\ncolumns=get_columns(data)\r\n\r\n\r\ndata=columns,data",
+ "report_type": "Script Report",
+ "roles": [
+  {
+   "role": "System Manager"
+  }
+ ],
+ "snapshot_report": 0,
+ "timeout": 0
+}

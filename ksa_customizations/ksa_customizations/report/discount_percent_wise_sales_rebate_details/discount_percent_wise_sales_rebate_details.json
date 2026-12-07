@@ -1,0 +1,121 @@
+{
+ "add_total_row": 1,
+ "add_translate_data": 0,
+ "columns": [
+  {
+   "fieldname": "customer",
+   "fieldtype": "Link",
+   "label": "Customer",
+   "options": "Customer",
+   "width": 100
+  },
+  {
+   "fieldname": "customer_name",
+   "fieldtype": "Data",
+   "label": "Customer Name",
+   "width": 280
+  },
+  {
+   "fieldname": "customer_group",
+   "fieldtype": "Link",
+   "label": "Customer Group",
+   "options": "Customer Group",
+   "width": 120
+  },
+  {
+   "fieldname": "sales_person",
+   "fieldtype": "Link",
+   "label": "Sales Person",
+   "options": "Sales Person",
+   "width": 120
+  },
+  {
+   "fieldname": "item_code",
+   "fieldtype": "Data",
+   "label": "Item Code",
+   "width": 100
+  },
+  {
+   "fieldname": "item_name",
+   "fieldtype": "Data",
+   "label": "Item Name",
+   "width": 220
+  },
+  {
+   "fieldname": "production_year",
+   "fieldtype": "Link",
+   "label": "Production Year",
+   "options": "Production Year",
+   "width": 120
+  },
+  {
+   "fieldname": "brand",
+   "fieldtype": "Link",
+   "label": "Brand",
+   "options": "Brand",
+   "width": 120
+  },
+  {
+   "fieldname": "discount_percent",
+   "fieldtype": "Float",
+   "label": "Percent",
+   "width": 100
+  },
+  {
+   "fieldname": "net_amount",
+   "fieldtype": "Currency",
+   "label": "Net Amount",
+   "width": 100
+  },
+  {
+   "fieldname": "total_discount",
+   "fieldtype": "Currency",
+   "label": "Total Discount",
+   "width": 120
+  }
+ ],
+ "creation": "2026-11-30 16:02:13.638940",
+ "disable_prepared_report_automation": 0,
+ "disabled": 0,
+ "docstatus": 0,
+ "doctype": "Report",
+ "doctype_to_sync": [],
+ "filters": [
+  {
+   "fieldname": "from_date",
+   "fieldtype": "Date",
+   "label": "From",
+   "mandatory": 1,
+   "wildcard_filter": 0
+  },
+  {
+   "fieldname": "to_date",
+   "fieldtype": "Date",
+   "label": "To",
+   "mandatory": 1,
+   "wildcard_filter": 0
+  }
+ ],
+ "idx": 0,
+ "is_standard": "Yes",
+ "javascript": "frappe.query_reports[\"Discount Percent-wise Sales Rebate Details\"] = {\n    filters: [\n        {\n            fieldname: \"from_date\",\n            label: __(\"From\"),\n            fieldtype: \"Date\",\n            reqd: 1,\n            default: frappe.datetime.add_months(frappe.datetime.month_start(), -1),\n        },\n        {\n            fieldname: \"to_date\",\n            label: __(\"To\"),\n            fieldtype: \"Date\",\n            reqd: 1,\n            default: frappe.datetime.add_days(frappe.datetime.month_start(), -1),\n        },\n    ],\n\n    onload(report) {\n        report.page.add_inner_button(__(\"Create Incentive Accrual\"), () => {\n            this.show_accrual_dialog(report);\n        });\n    },\n\n    show_accrual_dialog(report) {\n        // Skip the total row (it has no item_code) and zero/negative lines\n        const rows = (report.data || []).filter(\n            (r) => r.customer && r.item_code && flt(r.total_discount) > 0\n        );\n\n        if (!rows.length) {\n            frappe.msgprint(__(\"No data to create an accrual. Please run the report first.\"));\n            return;\n        }\n\n        const total = rows.reduce((sum, r) => sum + flt(r.total_discount, 2), 0);\n        const filters = report.get_values() || {};\n\n        const d = new frappe.ui.Dialog({\n            title: __(\"Create Customer Incentive Accrual\"),\n            fields: [\n                {\n                    fieldname: \"posting_date\",\n                    label: __(\"Posting Date\"),\n                    fieldtype: \"Date\",\n                    reqd: 1,\n                    default: filters.to_date || frappe.datetime.get_today(),\n                },\n                {\n                    fieldname: \"accrual_expense_account\",\n                    label: __(\"Accrual Expense Account\"),\n                    fieldtype: \"Link\",\n                    options: \"Account\",\n                    reqd: 1,\n                    get_query: () => ({\n                        filters: [\n                            [\"Account\", \"is_group\", \"=\", 0],\n                            [\"Account\", \"root_type\", \"=\", \"Liability\"],\n                        ],\n                    }),\n                },\n                {\n                    fieldname: \"expense_account\",\n                    label: __(\"Expense Account\"),\n                    fieldtype: \"Link\",\n                    options: \"Account\",\n                    reqd: 1,\n                    get_query: () => ({\n                        filters: [\n                            [\"Account\", \"is_group\", \"=\", 0],\n                            [\"Account\", \"root_type\", \"=\", \"Expense\"],\n                        ],\n                    }),\n                },\n                {\n                    fieldname: \"remarks\",\n                    label: __(\"Remarks\"),\n                    fieldtype: \"Small Text\",\n                },\n                {\n                    fieldtype: \"HTML\",\n                    options: `<div class=\"text-muted small\">\n                        ${__(\"Rows\")}: <b>${rows.length}</b> &nbsp;|&nbsp;\n                        ${__(\"Total\")}: <b>${format_currency(total)}</b>\n                    </div>`,\n                },\n            ],\n            primary_action_label: __(\"Create\"),\n            primary_action: (values) => {\n                const doc = {\n                    doctype: \"Customer Incentive Accrual\",\n                    posting_date: values.posting_date,\n                    remarks: values.remarks,\n                    accrual_expense_account: values.accrual_expense_account,\n                    expense_account: values.expense_account,\n                    total_amount: total,\n                    details: rows.map((r) => ({\n                        customer: r.customer,\n                        customer_name: r.customer_name,\n                        item_code: r.item_code,\n                        item_name: r.item_name,\n                        production_year: r.production_year,\n                        amount: flt(r.total_discount, 2),\n                    })),\n                };\n\n                d.disable_primary_action();\n                frappe.dom.freeze(__(\"Creating Customer Incentive Accrual...\"));\n\n                frappe.db\n                    .insert(doc)\n                    .then((saved) => {\n                        d.hide();\n                        frappe.show_alert({\n                            message: __(\"{0} created\", [saved.name]),\n                            indicator: \"green\",\n                        });\n                        frappe.set_route(\"Form\", \"Customer Incentive Accrual\", saved.name);\n                    })\n                    .finally(() => {\n                        frappe.dom.unfreeze();\n                        d.enable_primary_action();\n                    });\n            },\n        });\n\n        d.show();\n    },\n};",
+ "letter_head": null,
+ "modified": "2026-11-30 17:10:17.687256",
+ "modified_by": "Administrator",
+ "module": "Ksa Customizations",
+ "name": "Discount Percent-wise Sales Rebate Details",
+ "owner": "Administrator",
+ "prepared_report": 0,
+ "query": "WITH\nsales_rebate AS (\n    SELECT\n        sr.brand,\n        src.customer,\n        sr.discount_percent\n    FROM\n        `tabSales Rebate` sr\n    INNER JOIN\n        `tabSales Rebate Customer` src\n    ON\n        sr.name = src.parent\n    WHERE\n        sr.enabled = 1\n        AND sr.rebate_type = 'Discount Percent'\n),\nbase AS (\n    SELECT\n        si.customer,\n        c.customer_name,\n        c.customer_group,\n        c.sales_person,\n        sii.item_code,\n        i.item_name,\n        sii.production_year,\n        i.brand,\n        IFNULL(sr.discount_percent, 0) AS discount_percent,\n        SUM(sii.amount) - SUM(sii.discount_amount_custom) AS net_amount\n    FROM\n        `tabSales Invoice Item` sii\n    INNER JOIN\n        `tabSales Invoice` si\n    ON\n        sii.parent = si.name\n    INNER JOIN\n        `tabItem` i\n    ON\n        sii.item_code = i.name\n    INNER JOIN\n        `tabCustomer` c\n    ON\n        si.customer = c.name\n    INNER JOIN\n        sales_rebate sr\n    ON\n        i.brand = sr.brand\n        AND si.customer = sr.customer\n    WHERE\n        sii.docstatus = 1\n        AND si.docstatus = 1\n        AND si.posting_date BETWEEN %(from_date)s AND %(to_date)s\n    GROUP BY\n        si.customer,\n        sii.item_code,\n        sii.production_year\n),\nranked AS (\n    SELECT\n        b.*,\n        SUM(CASE WHEN b.net_amount < 0 THEN b.net_amount ELSE 0 END)\n            OVER (PARTITION BY b.customer) AS customer_negative_sum,\n        MAX(b.net_amount)\n            OVER (PARTITION BY b.customer) AS customer_max,\n        ROW_NUMBER()\n            OVER (PARTITION BY b.customer\n                  ORDER BY b.net_amount DESC, b.item_code, b.production_year) AS rn\n    FROM base b\n),\nadjusted AS (\n    SELECT\n        r.*,\n        CASE\n            WHEN rn = 1 THEN net_amount + customer_negative_sum\n            ELSE net_amount\n        END AS adjusted_net_amount\n    FROM ranked r\n    WHERE\n        customer_max > 0\n        AND net_amount >= 0\n)\nSELECT\n    customer,\n    customer_name,\n    customer_group,\n    sales_person,\n    item_code,\n    item_name,\n    production_year,\n    brand,\n    discount_percent,\n    adjusted_net_amount AS net_amount,\n    adjusted_net_amount * discount_percent / 100 AS total_discount\nFROM adjusted\nORDER BY\n    customer,\n    net_amount DESC",
+ "ref_doctype": "Sales Invoice",
+ "report_name": "Discount Percent-wise Sales Rebate Details",
+ "report_script": "",
+ "report_type": "Query Report",
+ "roles": [
+  {
+   "role": "System Manager"
+  }
+ ],
+ "snapshot_report": 0,
+ "timeout": 0
+}

@@ -1,0 +1,81 @@
+{
+ "add_total_row": 1,
+ "add_translate_data": 0,
+ "columns": [
+  {
+   "fieldname": "item_code",
+   "fieldtype": "Data",
+   "label": "Item Code",
+   "width": 150
+  },
+  {
+   "fieldname": "item_name",
+   "fieldtype": "Data",
+   "label": "Item Name",
+   "width": 200
+  },
+  {
+   "fieldname": "brand",
+   "fieldtype": "Data",
+   "label": "Brand",
+   "width": 150
+  },
+  {
+   "fieldname": "warehouse",
+   "fieldtype": "Data",
+   "label": "Warehouse",
+   "width": 200
+  },
+  {
+   "fieldname": "actual_qty",
+   "fieldtype": "Int",
+   "label": "Qty",
+   "width": 150
+  },
+  {
+   "fieldname": "qty_to_deliver",
+   "fieldtype": "Int",
+   "label": "Reserved",
+   "width": 150
+  },
+  {
+   "fieldname": "available_qty",
+   "fieldtype": "Int",
+   "label": "Available",
+   "width": 150
+  },
+  {
+   "fieldname": "sales_order_no",
+   "fieldtype": "Int",
+   "label": "Sales Order Count",
+   "width": 0
+  }
+ ],
+ "creation": "2026-11-30 16:02:13.810559",
+ "disable_prepared_report_automation": 0,
+ "disabled": 0,
+ "docstatus": 0,
+ "doctype": "Report",
+ "doctype_to_sync": [],
+ "filters": [],
+ "idx": 0,
+ "is_standard": "Yes",
+ "letter_head": null,
+ "modified": "2026-11-30 17:10:17.225721",
+ "modified_by": "Administrator",
+ "module": "Ksa Customizations",
+ "name": "Warehouse-wise Available And Reserved",
+ "owner": "Administrator",
+ "prepared_report": 0,
+ "query": "WITH\r\nstock_ledger_entry AS (\r\n    SELECT\r\n        item_code,\r\n        warehouse,\r\n        SUM(actual_qty) AS actual_qty\r\n    FROM\r\n        `tabStock Ledger Entry`\r\n    WHERE\r\n        is_cancelled = 0\r\n    GROUP BY\r\n        item_code,\r\n        warehouse\r\n    HAVING\r\n        SUM(actual_qty) > 0\r\n),\r\nsales_order_item AS (\r\n    SELECT\r\n        item_code,\r\n        warehouse,\r\n        count(sales_order) AS sales_order,\r\n        SUM(qty_to_deliver) AS qty_to_deliver\r\n    FROM\r\n        (\r\n        SELECT\r\n            sales_order.name AS sales_order,\r\n            sales_order_item.item_code,\r\n            sales_order_item.warehouse,\r\n            IF(SUM(sales_order_item.qty - sales_order_item.delivered_qty) > 0, SUM(sales_order_item.qty - sales_order_item.delivered_qty), 0) AS qty_to_deliver\r\n        FROM\r\n            `tabSales Order Item` sales_order_item\r\n        INNER JOIN\r\n            `tabSales Order` sales_order\r\n        ON\r\n            sales_order_item.parent = sales_order.name\r\n        WHERE\r\n            sales_order.docstatus = 1\r\n        AND\r\n            sales_order_item.docstatus = 1\r\n        AND\r\n            sales_order.status NOT IN ('Completed', 'Closed')\r\n        AND\r\n            sales_order_item.qty - sales_order_item.delivered_qty > 0\r\n        GROUP BY\r\n            sales_order.name,\r\n            sales_order_item.item_code,\r\n            sales_order_item.warehouse\r\n        ) sales_order_item\r\n    GROUP BY\r\n        item_code,\r\n        warehouse\r\n)\r\nSELECT\r\n    stock_ledger_entry.item_code,\r\n    item.item_name,\r\n    item.brand,\r\n    stock_ledger_entry.warehouse,\r\n    stock_ledger_entry.actual_qty,\r\n    IFNULL(sales_order_item.qty_to_deliver, 0) AS qty_to_deliver,\r\n    stock_ledger_entry.actual_qty - IFNULL(sales_order_item.qty_to_deliver, 0) AS available_qty,\r\n    sales_order_item.sales_order\r\nFROM\r\n    stock_ledger_entry\r\nINNER JOIN\r\n    `tabItem` item\r\nON\r\n    stock_ledger_entry.item_code = item.name\r\nLEFT JOIN\r\n    sales_order_item\r\nON\r\n    stock_ledger_entry.item_code = sales_order_item.item_code\r\nAND\r\n    stock_ledger_entry.warehouse = sales_order_item.warehouse\r\nWHERE\r\n    item.is_stock_item = 1\r\nAND\r\n    stock_ledger_entry.actual_qty > 0\r\nORDER BY\r\n    item.brand,\r\n    item_code",
+ "ref_doctype": "Stock Ledger Entry",
+ "report_name": "Warehouse-wise Available And Reserved",
+ "report_type": "Query Report",
+ "roles": [
+  {
+   "role": "System Manager"
+  }
+ ],
+ "snapshot_report": 0,
+ "timeout": 0
+}

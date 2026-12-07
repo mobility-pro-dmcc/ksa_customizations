@@ -1,0 +1,179 @@
+{
+ "actions": [],
+ "allow_rename": 1,
+ "autoname": "naming_series:",
+ "creation": "2026-11-30 13:08:37.673921",
+ "default_view": "List",
+ "doctype": "DocType",
+ "editable_grid": 1,
+ "engine": "InnoDB",
+ "field_order": [
+  "naming_series",
+  "date",
+  "column_break_lrtya",
+  "sales_person",
+  "section_break_ztazg",
+  "column_break_fwuw",
+  "outstandings",
+  "section_break_xqfz",
+  "total_customer_balance",
+  "total_old_outstanding",
+  "total_new_outstanding",
+  "column_break_hiff",
+  "total_next_week_outstanding",
+  "grand_total_outstanding",
+  "total_expected_collection",
+  "amended_from"
+ ],
+ "fields": [
+  {
+   "fieldname": "naming_series",
+   "fieldtype": "Select",
+   "label": "Naming Series",
+   "options": "SAL-COL-.YYYY.-"
+  },
+  {
+   "fieldname": "date",
+   "fieldtype": "Date",
+   "label": "Date",
+   "read_only": 1
+  },
+  {
+   "fieldname": "column_break_lrtya",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "sales_person",
+   "fieldtype": "Link",
+   "label": "Sales Person",
+   "options": "Sales Person",
+   "read_only": 1
+  },
+  {
+   "fieldname": "section_break_ztazg",
+   "fieldtype": "Section Break"
+  },
+  {
+   "fieldname": "column_break_fwuw",
+   "fieldtype": "Column Break"
+  },
+  {
+   "allow_bulk_edit": 1,
+   "fieldname": "outstandings",
+   "fieldtype": "Table",
+   "label": "Outstandings",
+   "options": "Collection Plan Detail"
+  },
+  {
+   "fieldname": "section_break_xqfz",
+   "fieldtype": "Section Break"
+  },
+  {
+   "fieldname": "total_customer_balance",
+   "fieldtype": "Currency",
+   "label": "Total Balance",
+   "precision": "0",
+   "read_only": 1
+  },
+  {
+   "fieldname": "total_old_outstanding",
+   "fieldtype": "Currency",
+   "label": "Total Old Overdue",
+   "precision": "0",
+   "read_only": 1
+  },
+  {
+   "fieldname": "total_new_outstanding",
+   "fieldtype": "Currency",
+   "label": "Total Week Overdue",
+   "precision": "0",
+   "read_only": 1
+  },
+  {
+   "fieldname": "column_break_hiff",
+   "fieldtype": "Column Break"
+  },
+  {
+   "fieldname": "total_next_week_outstanding",
+   "fieldtype": "Currency",
+   "label": "Total Next Week Overdue",
+   "precision": "0",
+   "read_only": 1
+  },
+  {
+   "fieldname": "grand_total_outstanding",
+   "fieldtype": "Currency",
+   "label": "Grand Total Overdue",
+   "precision": "0",
+   "read_only": 1
+  },
+  {
+   "fieldname": "total_expected_collection",
+   "fieldtype": "Currency",
+   "label": "Total Expected Collection",
+   "precision": "0",
+   "read_only": 1
+  },
+  {
+   "fieldname": "amended_from",
+   "fieldtype": "Link",
+   "label": "Amended From",
+   "no_copy": 1,
+   "options": "Collection Plan",
+   "print_hide": 1,
+   "search_index": 1
+  },
+  {
+   "fieldname": "amended_from",
+   "fieldtype": "Link",
+   "label": "Amended From",
+   "no_copy": 1,
+   "options": "Collection Plan",
+   "print_hide": 1,
+   "search_index": 1
+  }
+ ],
+ "grid_page_length": 50,
+ "index_web_pages_for_search": 1,
+ "is_submittable": 1,
+ "links": [],
+ "modified": "2026-11-30 13:08:58.751642",
+ "modified_by": "Administrator",
+ "module": "Ksa Customizations",
+ "name": "Collection Plan",
+ "naming_rule": "By \"Naming Series\" field",
+ "owner": "Administrator",
+ "permissions": [
+  {
+   "create": 1,
+   "delete": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "System Manager",
+   "share": 1,
+   "write": 1
+  },
+  {
+   "cancel": 1,
+   "create": 1,
+   "delete": 1,
+   "email": 1,
+   "export": 1,
+   "print": 1,
+   "read": 1,
+   "report": 1,
+   "role": "Accounts Manager",
+   "share": 1,
+   "submit": 1,
+   "write": 1
+  }
+ ],
+ "row_format": "Dynamic",
+ "sort_field": "modified",
+ "sort_order": "DESC",
+ "states": [],
+ "track_changes": 1
+}

@@ -1,0 +1,32 @@
+{
+ "add_total_row": 1,
+ "add_translate_data": 0,
+ "columns": [],
+ "creation": "2026-11-30 16:02:13.910333",
+ "disable_prepared_report_automation": 0,
+ "disabled": 0,
+ "docstatus": 0,
+ "doctype": "Report",
+ "doctype_to_sync": [],
+ "filters": [],
+ "idx": 0,
+ "is_standard": "Yes",
+ "letter_head": null,
+ "modified": "2026-11-30 17:10:16.855987",
+ "modified_by": "Administrator",
+ "module": "Ksa Customizations",
+ "name": "GIT and CY Stock Balance",
+ "owner": "Administrator",
+ "prepared_report": 0,
+ "query": "SELECT\n\titem.name AS \"<b>Item Code</b>:Link/Item:100\",\n\titem.item_name AS \"<b>Item Name</b>:Data:390\",\n\titem.brand AS \"<b>Brand</b>:Link/Brand:135\",\n\tCOALESCE(sle_cy.actual_qty, 0) AS \"<b>CY Qty</b>:Int:100\",\n\tCOALESCE(pi_item_git.qty, 0) AS \"<b>GIT Qty</b>:Int:100\"\nFROM\n\t`tabItem` item\nLEFT JOIN\n\t(\t\n\tSELECT\n\t\titem_code,\n\t\tSUM(actual_qty) AS actual_qty\n\tFROM\n\t\t`tabStock Ledger Entry`\n\tWHERE\n\t\tis_cancelled = 0\n\tAND\n\t\twarehouse IN (\n\t\tSELECT\n\t\t\tdefault_container_yard_warehouse\n\t\tFROM\n\t\t\t`tabCompany`\n\t\t)\n\tGROUP BY\n\t\titem_code\n\tHAVING\n\t\tSUM(actual_qty) > 0\n\t) sle_cy\nON\n\titem.name = sle_cy.item_code\nLEFT JOIN\n\t(\n\tSELECT\n\t\tpurchase_invoice_item.item_code,\n\t\tSUM(purchase_invoice_item.qty) AS qty\n\tFROM\n\t\t`tabPurchase Invoice Item` purchase_invoice_item\n\tINNER JOIN\n\t\t`tabPurchase Invoice` purchase_invoice\n\tON\n\t\tpurchase_invoice_item.parent = purchase_invoice.name\n\tWHERE\n\t\tpurchase_invoice.docstatus IN (0, 1)\n\tAND\n\t\tpurchase_invoice_item.docstatus IN (0, 1)\n\tAND\n\t\tpurchase_invoice.update_stock = 0\n\tAND\n\t\tpurchase_invoice.is_return = 0\n\tAND\n\t\tpurchase_invoice_item.qty > 0\n\tAND\n\t\tpurchase_invoice_item.item_code IS NOT NULL\n\tAND\n\t\tpurchase_invoice.title NOT IN (\n\t\tSELECT\n\t\t\ttitle\n\t\tFROM\n\t\t\t`tabPurchase Receipt`\n\t\tWHERE\n\t\t\tdocstatus = 1\n\t\tAND\n\t\t\tis_return = 0\n\t\t)\n\tGROUP BY\n\t\tpurchase_invoice_item.item_code\n\t) pi_item_git\nON\n\titem.name = pi_item_git.item_code\nWHERE\n\tCOALESCE(sle_cy.actual_qty, 0) + COALESCE(pi_item_git.qty, 0) > 0\nORDER BY\n\titem.brand,\n\tCOALESCE(sle_cy.actual_qty, 0) + COALESCE(pi_item_git.qty, 0) DESC",
+ "ref_doctype": "Stock Ledger Entry",
+ "report_name": "GIT and CY Stock Balance",
+ "report_type": "Query Report",
+ "roles": [
+  {
+   "role": "System Manager"
+  }
+ ],
+ "snapshot_report": 0,
+ "timeout": 0
+}

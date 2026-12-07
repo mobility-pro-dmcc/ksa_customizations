@@ -1,0 +1,194 @@
+{
+ "add_total_row": 1,
+ "add_translate_data": 0,
+ "columns": [
+  {
+   "fieldname": "quotation",
+   "fieldtype": "Link",
+   "label": "Quotation ID",
+   "options": "Quotation",
+   "width": 180
+  },
+  {
+   "fieldname": "quotation_status",
+   "fieldtype": "Data",
+   "label": "Quotation Status",
+   "width": 130
+  },
+  {
+   "fieldname": "sales_order",
+   "fieldtype": "Link",
+   "label": "Sales Order ID",
+   "options": "Sales Order",
+   "width": 180
+  },
+  {
+   "fieldname": "sales_order_status",
+   "fieldtype": "Data",
+   "label": "Sales Order Status",
+   "width": 130
+  },
+  {
+   "fieldname": "customer",
+   "fieldtype": "Link",
+   "label": "Customer",
+   "options": "Customer",
+   "width": 100
+  },
+  {
+   "fieldname": "customer_name",
+   "fieldtype": "Data",
+   "label": "Customer Name",
+   "width": 350
+  },
+  {
+   "fieldname": "branch",
+   "fieldtype": "Link",
+   "label": "Branch",
+   "options": "Branch",
+   "width": 180
+  },
+  {
+   "fieldname": "territory",
+   "fieldtype": "Link",
+   "label": "Territory",
+   "options": "Territory",
+   "width": 180
+  },
+  {
+   "fieldname": "sales_person",
+   "fieldtype": "Link",
+   "label": "Sales Person",
+   "options": "Sales Person",
+   "width": 180
+  },
+  {
+   "fieldname": "quotation_date",
+   "fieldtype": "Date",
+   "label": "Quotation Date",
+   "width": 140
+  },
+  {
+   "fieldname": "sales_order_date",
+   "fieldtype": "Date",
+   "label": "Sales Order Date",
+   "width": 140
+  },
+  {
+   "fieldname": "warehouse",
+   "fieldtype": "Link",
+   "label": "Warehouse",
+   "options": "Warehouse",
+   "width": 150
+  },
+  {
+   "fieldname": "quotation_sku",
+   "fieldtype": "Int",
+   "label": "Quoted SKU No",
+   "width": 140
+  },
+  {
+   "fieldname": "sales_order_sku",
+   "fieldtype": "Int",
+   "label": "Ordered SKU No",
+   "width": 140
+  },
+  {
+   "fieldname": "delivery_note_sku",
+   "fieldtype": "Int",
+   "label": "Delivered SKU No",
+   "width": 140
+  },
+  {
+   "fieldname": "quotation_qty",
+   "fieldtype": "Int",
+   "label": "Quoted Qty",
+   "width": 110
+  },
+  {
+   "fieldname": "sales_order_qty",
+   "fieldtype": "Int",
+   "label": "Ordered Qty",
+   "width": 110
+  },
+  {
+   "fieldname": "delivery_note_qty",
+   "fieldtype": "Int",
+   "label": "Delivered Qty",
+   "width": 110
+  },
+  {
+   "fieldname": "delivery_cost",
+   "fieldtype": "Currency",
+   "label": "Delivery Cost",
+   "width": 110
+  },
+  {
+   "fieldname": "delivery_note_date",
+   "fieldtype": "Date",
+   "label": "Last Delivery Date",
+   "width": 140
+  },
+  {
+   "fieldname": "sales_invoice_date",
+   "fieldtype": "Date",
+   "label": "Last Billing Date",
+   "width": 140
+  },
+  {
+   "fieldname": "fulfillment",
+   "fieldtype": "Data",
+   "label": "Fulfillment",
+   "width": 110
+  },
+  {
+   "fieldname": "lost_reason",
+   "fieldtype": "Link",
+   "label": "Lost Reason",
+   "options": "Quotation Lost Reason",
+   "width": 150
+  }
+ ],
+ "creation": "2026-11-30 16:02:13.879421",
+ "disable_prepared_report_automation": 0,
+ "disabled": 0,
+ "docstatus": 0,
+ "doctype": "Report",
+ "doctype_to_sync": [],
+ "filters": [
+  {
+   "fieldname": "from_date",
+   "fieldtype": "Date",
+   "label": "From Date",
+   "mandatory": 1,
+   "wildcard_filter": 0
+  },
+  {
+   "fieldname": "to_date",
+   "fieldtype": "Date",
+   "label": "To Date",
+   "mandatory": 1,
+   "wildcard_filter": 0
+  }
+ ],
+ "idx": 0,
+ "is_standard": "Yes",
+ "letter_head": null,
+ "modified": "2026-11-30 17:10:17.030220",
+ "modified_by": "Administrator",
+ "module": "Ksa Customizations",
+ "name": "Quotation to Delivery Tracking Report",
+ "owner": "Administrator",
+ "prepared_report": 0,
+ "query": "WITH quotation AS (\n\tSELECT\n\t\tquotation.name,\n\t\tquotation.transaction_date,\n\t\tquotation.party_name AS customer,\n\t\tquotation.status,\n\t\tSUM(quotation_item.qty) AS total_qty,\n\t\tCOUNT(quotation_item.item_code) AS sku_number\n\tFROM\n\t\t`tabQuotation` quotation\n\tINNER JOIN\n\t\t`tabQuotation Item` quotation_item\n\tON\n\t\tquotation.name = quotation_item.parent\n\tWHERE\n\t\tquotation.docstatus = 1\n\tAND\n\t\tquotation_item.docstatus = 1\n\tGROUP BY\n\t\tquotation.name,\n\t\tquotation.transaction_date,\n\t\tquotation.party_name,\n\t\tquotation.status\n),\nsq_so_link AS (\n\tSELECT\n\t\tprevdoc_docname AS quotation,\n\t\tparent AS sales_order\n\tFROM\n\t\t`tabSales Order Item` sales_order_item\n\tWHERE\n\t\tdocstatus = 1\n\tAND\n\t\tprevdoc_docname IS NOT NULL\n\tAND\n\t\tprevdoc_docname != ''\n\tGROUP BY\n\t\tprevdoc_docname\n),\nsales_order AS (\n\tSELECT\n\t\tsales_order.name,\n\t\tsales_order.transaction_date,\n\t\tsales_order.set_warehouse,\n\t\tIF(sales_order.status = 'Closed' AND sales_order.delivery_status != 'Fully Delivered', 'Closed', sales_order.delivery_status) AS delivery_status,\n\t\tSUM(sales_order_item.qty) AS total_qty,\n\t\tCOUNT(sales_order_item.item_code) AS sku_number\n\tFROM\n\t\t`tabSales Order` sales_order\n\tINNER JOIN\n\t\t`tabSales Order Item` sales_order_item\n\tON\n\t\tsales_order.name = sales_order_item.parent\n\tWHERE\n\t\tsales_order.docstatus = 1\n\tAND\n\t\tsales_order_item.docstatus = 1\nGROUP BY\n\t\tsales_order.name,\n\t\tsales_order.transaction_date,\n\t\tIF(sales_order.status = 'Closed' AND sales_order.delivery_status != 'Fully Delivered', 'Closed', sales_order.delivery_status)\n),\ndelivery_note_item AS (\n\tSELECT\n\t\tdelivery_note_item.against_sales_order AS sales_order,\n\t\tMAX(delivery_note.posting_date) AS delivery_note_date,\n\t\tMAX(sales_invoice_item.posting_date) AS sales_invoice_date,\n\t\tSUM(delivery_note_item.qty) AS qty,\n\t\tCOUNT(delivery_note_item.item_code) AS sku_number\n\tFROM\n\t\t`tabDelivery Note Item` delivery_note_item\n\tINNER JOIN\n\t\t`tabDelivery Note` delivery_note\n\tON\n\t\tdelivery_note_item.parent = delivery_note.name\n\tLEFT JOIN\n\t\t(\n\t\tSELECT\n\t\t\tsales_invoice_item.delivery_note,\n\t\t\tMAX(sales_invoice.posting_date) AS posting_date\n\t\tFROM\n\t\t\t`tabSales Invoice Item` sales_invoice_item\n\t\tINNER JOIN\n\t\t\t`tabSales Invoice` sales_invoice\n\t\tON\n\t\t\tsales_invoice_item.parent = sales_invoice.name\n\t\tWHERE\n\t\t\tsales_invoice_item.docstatus = 1\n\t\tAND\n\t\t\tsales_invoice_item.delivery_note IS NOT NULL\n\t\tAND\n\t\t\tsales_invoice_item.delivery_note != ''\n\t\tAND\n\t\t\tsales_invoice_item.qty > 0\n\t\tAND\n\t\t\tsales_invoice.docstatus = 1\n\t\tAND\n\t\t\tsales_invoice.is_return = 0\n\t\tAND\n\t\t\tsales_invoice.is_debit_note = 0\n\t\tGROUP BY\n\t\t\tsales_invoice_item.delivery_note\n        ) sales_invoice_item\n\tON\n\t\tdelivery_note_item.parent = sales_invoice_item.delivery_note\n\tWHERE\n\t\tdelivery_note_item.docstatus = 1\n\tAND\n\t\tdelivery_note_item.against_sales_order IS NOT NULL\n\tAND\n\t\tdelivery_note_item.against_sales_order != ''\n\tAND\n\t\tdelivery_note_item.qty > 0\n\tAND\n\t\tdelivery_note.docstatus = 1\n\tAND\n\t\tdelivery_note.is_return = 0\n\tGROUP BY\n\t\tdelivery_note_item.against_sales_order\n\tUNION ALL\n    SELECT\n\t\tsales_invoice_item.sales_order AS sales_order,\n\t\tMAX(sales_invoice.posting_date) AS delivery_note_date,\n\t\tMAX(sales_invoice.posting_date) AS sales_invoice_date,\n\t\tSUM(sales_invoice_item.qty) AS qty,\n\t\tCOUNT(sales_invoice_item.item_code) AS sku_number\n\tFROM\n\t\t`tabSales Invoice Item` sales_invoice_item\n\tINNER JOIN\n\t\t`tabSales Invoice` sales_invoice\n\tON\n\t\tsales_invoice_item.parent = sales_invoice.name\n\tWHERE\n\t\tsales_invoice_item.docstatus = 1\n\tAND\n\t\tsales_invoice.docstatus = 1\n\tAND\n\t\tsales_invoice_item.qty > 0\n\tAND\n\t\tsales_invoice.is_return = 0\n\tAND\n\t\tsales_invoice.is_debit_note = 0\n\tAND\n\t\tsales_invoice.update_stock = 1\n\tGROUP BY\n\t\tsales_invoice_item.sales_order\n),\ndelivery_expense AS (\nSELECT\n\tsales_order,\n\tSUM(debit) AS debit\nFROM\n\t(\n\tSELECT\n\t\tsales_invoice_item.sales_order,\n\t\tSUM(journal_entry_account.debit) AS debit\n\tFROM\n\t\t`tabJournal Entry Account` journal_entry_account\n\tINNER JOIN\n\t\t(\n\t\tSELECT\n\t\t\tsales_invoice_item.sales_order,\n\t\t\tsales_invoice_item.parent\n\t\tFROM\n\t\t\t`tabSales Invoice Item` sales_invoice_item\n\t\tINNER JOIN\n\t\t\t`tabSales Invoice` sales_invoice\n\t\tON\n\t\t\tsales_invoice_item.parent = sales_invoice.name\n\t\tWHERE\n\t\t\tsales_invoice_item.docstatus = 1\n\t\tAND\n\t\t\tsales_invoice.docstatus = 1\n\t\tAND\n\t\t\tsales_invoice_item.qty > 0\n\t\tAND\n\t\t\tsales_invoice.is_return = 0\n\t\tAND\n\t\t\tsales_invoice.is_debit_note = 0\n\t\tAND\n\t\t\tsales_invoice.update_stock = 1\n\t\tAND\n\t\t\tsales_invoice_item.sales_order IS NOT NULL\n\t\tAND\n\t\t\tsales_invoice_item.sales_order != ''\n\t\tGROUP BY\n\t\t\tsales_invoice_item.parent\n\t\t) sales_invoice_item\n\tON\n\t\tjournal_entry_account.sales_invoice = sales_invoice_item.parent\n\tWHERE\n\t\tjournal_entry_account.sales_invoice IS NOT NULL\n\tAND\n\t\tjournal_entry_account.sales_invoice != ''\n\tAND\n\t\tjournal_entry_account.docstatus = 1\n\tGROUP BY\n\t\tsales_invoice_item.sales_order\n\tUNION ALL\n\tSELECT\n\t\tdelivery_note_item.against_sales_order AS sales_order,\n\t\tSUM(journal_entry_account.debit) AS debit\n\tFROM\n\t\t`tabJournal Entry Account` journal_entry_account\n\tINNER JOIN\n\t\t(\n\t\tSELECT\n\t\t\tdelivery_note_item.against_sales_order,\n\t\t\tdelivery_note_item.parent\n\t\tFROM\n\t\t\t`tabDelivery Note Item` delivery_note_item\n\t\tINNER JOIN\n\t\t\t`tabDelivery Note` delivery_note\n\t\tON\n\t\t\tdelivery_note_item.parent = delivery_note.name\n\t\tWHERE\n\t\t\tdelivery_note_item.docstatus = 1\n\t\tAND\n\t\t\tdelivery_note.docstatus = 1\n\t\tAND\n\t\t\tdelivery_note_item.qty > 0\n\t\tAND\n\t\t\tdelivery_note.is_return = 0\n\t\tAND\n\t\t\tdelivery_note_item.against_sales_order IS NOT NULL\n\t\tAND\n\t\t\tdelivery_note_item.against_sales_order != ''\n\t\tGROUP BY\n\t\t\tdelivery_note_item.parent\n\t\t) delivery_note_item\n\tON\n\t\tjournal_entry_account.reference_name = delivery_note_item.parent\n\tWHERE\n\t\tjournal_entry_account.reference_type = 'Delivery Note'\n\tAND\n\t\tjournal_entry_account.reference_name IS NOT NULL\n\tAND\n\t\tjournal_entry_account.reference_name != ''\n\tAND\n\t\tjournal_entry_account.docstatus = 1\n\tGROUP BY\n\t\tdelivery_note_item.against_sales_order\n\t) delivery_expense\nGROUP BY\n\tsales_order\n),\ncustomer AS (\n\tSELECT\n\t\tcustomer.name,\n\t\tcustomer.customer_name,\n\t\tcustomer_group.branch,\n\t\tcustomer.sales_person,\n\t\tcustomer.territory\n\tFROM\n\t\t`tabCustomer` customer\n\tLEFT JOIN\n\t    `tabCustomer Group` customer_group\n\tON\n\t    customer.customer_group = customer_group.name\n),\nquotation_lost_reason_detail AS (\n    SELECT\n        parent AS reference,\n        lost_reason\n    FROM\n        `tabQuotation Lost Reason Detail`\n    WHERE\n        docstatus = 1\n    GROUP BY\n        parent\n)\n\nSELECT\n\tquotation.name AS quotation,\n    quotation.status AS quotation_status,\n\tsales_order.name AS sales_order,\n    sales_order.delivery_status AS sales_order_status,\n\tcustomer.name AS customer,\n\tcustomer.customer_name,\n\tcustomer.branch,\n\tcustomer.territory,\n\tcustomer.sales_person,\n\tquotation.transaction_date AS quotation_date,\n\tsales_order.transaction_date AS sales_order_date,\n\tsales_order.set_warehouse AS warehouse,\n\tquotation.sku_number AS quotation_sku,\n\tsales_order.sku_number AS sales_order_sku,\n\tdelivery_note_item.sku_number AS delivery_note_sku,\n\tquotation.total_qty AS quotation_qty,\n\tsales_order.total_qty AS sales_order_qty,\n\tdelivery_note_item.qty AS delivery_note_qty,\n    delivery_expense.debit AS delivery_cost,\n\tdelivery_note_item.delivery_note_date AS delivery_note_date,\n\tdelivery_note_item.sales_invoice_date AS sales_invoice_date,\n    CONCAT(FORMAT(ROUND(COALESCE(delivery_note_item.qty, 0) / COALESCE(quotation.total_qty, 0) * 100, 0), 0), '%%') AS fulfillment,\n    IF(COALESCE(delivery_note_item.qty, 0) < COALESCE(quotation.total_qty, 0), quotation_lost_reason_detail.lost_reason, NULL) AS lost_reason\nFROM\n\tquotation\nLEFT JOIN\n\tsq_so_link\nON\n\tquotation.name = sq_so_link.quotation\nLEFT JOIN\n\tsales_order\nON\n\tsq_so_link.sales_order = sales_order.name\nLEFT JOIN\n\tdelivery_note_item\nON\n\tsales_order.name = delivery_note_item.sales_order\nLEFT JOIN\n\tdelivery_expense\nON\n\tsales_order.name = delivery_expense.sales_order\nLEFT JOIN\n\tcustomer\nON\n\tquotation.customer = customer.name\nLEFT JOIN\n    quotation_lost_reason_detail\nON\n    (quotation.name = quotation_lost_reason_detail.reference OR sales_order.name = quotation_lost_reason_detail.reference)\nWHERE\n\tquotation.transaction_date BETWEEN %(from_date)s AND %(to_date)s\nORDER BY\n    quotation.transaction_date,\n    quotation.name",
+ "ref_doctype": "Quotation",
+ "report_name": "Quotation to Delivery Tracking Report",
+ "report_type": "Query Report",
+ "roles": [
+  {
+   "role": "System Manager"
+  }
+ ],
+ "snapshot_report": 0,
+ "timeout": 0
+}
