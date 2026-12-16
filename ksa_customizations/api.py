@@ -311,9 +311,10 @@ def create_actual_landed_cost_voucher(purchase_receipt):
         where je.docstatus = 1
             and jea.reference_type = 'Purchase Receipt'
             and jea.reference_name = %s
-            and sum(jea.debit_in_account_currency) - sum(jea.credit_in_account_currency) <> 0
+            and jea.landed_cost_category is not null
+            and jea.landed_cost_category != ''
         group by jea.account, {category_select}
-        having amount > 0
+        having amount != 0
         """,
         purchase_receipt,
         as_dict=True,
