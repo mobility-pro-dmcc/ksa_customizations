@@ -373,7 +373,6 @@ def create_actual_landed_cost_voucher(purchase_receipt):
     for charge in charges:
         lcv.append("taxes", charge)
     lcv.insert()
-    lcv.submit()
     return lcv.name
 
 
@@ -440,7 +439,7 @@ def create_estimated_landed_cost_voucher(purchase_receipt):
 
     lcv = frappe.new_doc("Landed Cost Voucher")
     lcv.company = pr.company
-    lcv.posting_date = frappe.utils.today()
+    lcv.posting_date = pr.posting_date
     if frappe.get_meta("Landed Cost Voucher").has_field("shipment"):
         lcv.shipment = pr.title
     lcv.append(
