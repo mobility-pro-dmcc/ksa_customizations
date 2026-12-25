@@ -1,0 +1,37 @@
+{
+ "charts": [],
+ "content": "[{\"id\":\"kPsjMOC9TJ\",\"type\":\"header\",\"data\":{\"text\":\"<span class=\\\"h4\\\">Pages</span>\",\"col\":12}},{\"id\":\"6u8--_eSbH\",\"type\":\"shortcut\",\"data\":{\"shortcut_name\":\"Customer Credit Position\",\"col\":4}}]",
+ "creation": "2026-12-25 19:13:08.147494",
+ "custom_blocks": [],
+ "docstatus": 0,
+ "doctype": "Workspace",
+ "for_user": "",
+ "hide_custom": 0,
+ "icon": "table_2",
+ "idx": 0,
+ "indicator_color": "green",
+ "is_hidden": 0,
+ "label": "General",
+ "links": [],
+ "modified": "2026-12-25 19:19:19.872173",
+ "modified_by": "Administrator",
+ "module": "Ksa Customizations",
+ "name": "General",
+ "number_cards": [],
+ "owner": "Administrator",
+ "parent_page": "Home",
+ "public": 1,
+ "quick_lists": [],
+ "roles": [],
+ "sequence_id": 30.0,
+ "shortcuts": [
+  {
+   "color": "Grey",
+   "doc_view": "List",
+   "label": "Customer Credit Position",
+   "link_to": "customer-credit-position",
+   "type": "Page"
+  }
+ ],
+ "title": "General"
+}
