@@ -8,7 +8,6 @@ from frappe.desk.query_report import run as run_report
 from frappe.utils import add_years, date_diff, flt, getdate, today
 from frappe.utils.pdf import get_pdf
 
-ALLOWED_ROLES = ["Accounts Manager", "Accounts User", "System Manager"]
 AGING_BUCKETS = [7, 30, 45, 60, 100]
 
 PETROL = "383838"
@@ -24,9 +23,15 @@ DATE_FMT = "yyyy-mm-dd"
 
 
 def _check_access(customer=None):
-	frappe.only_for(ALLOWED_ROLES)
+	if frappe.session.user == "Guest":
+		frappe.throw(_("Not permitted"), frappe.PermissionError)
+
+	# Page / Report role permissions are enforced on the Page & Reports themselves;
+	# check Customer read permission (and report read permission where applicable).
 	if customer:
 		frappe.has_permission("Customer", doc=customer, throw=True)
+	else:
+		frappe.has_permission("Customer", ptype="read", throw=True)
 
 
 def _get_company():

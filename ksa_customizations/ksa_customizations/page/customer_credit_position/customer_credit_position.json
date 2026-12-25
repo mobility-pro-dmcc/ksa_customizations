@@ -3,8 +3,8 @@
  "creation": "2026-12-25 15:07:44.832083",
  "docstatus": 0,
  "doctype": "Page",
- "idx": 0,
- "modified": "2026-12-25 15:07:44.832083",
+ "idx": 3,
+ "modified": "2026-12-26 00:36:38.672948",
  "modified_by": "Administrator",
  "module": "Ksa Customizations",
  "name": "customer-credit-position",
@@ -21,6 +21,6 @@
  "script": null,
  "standard": "Yes",
  "style": null,
- "system_page": 1,
+ "system_page": 0,
  "title": "Customer Credit Position"
 }
