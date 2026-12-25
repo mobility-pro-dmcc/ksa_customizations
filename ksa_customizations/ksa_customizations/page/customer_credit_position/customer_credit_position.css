@@ -1,0 +1,219 @@
+.ccp {
+  --bg: var(--card-bg, #fff);
+  --ink: var(--text-color, #1f272e);
+  --mut: var(--text-muted, #687178);
+  --line: var(--border-color, #e2e6e9);
+  --petrol: var(--gray-800, #383838);
+  --late: #c0392b;
+  --ok: #1d7a4f;
+  --tint: var(--subtle-fg, #f4f5f6);
+  color: var(--ink);
+  font: 13px/1.45 "Noto Kufi Arabic", Arial, Times, serif;
+  max-width: 1180px;
+  margin: auto;
+  padding: 16px;
+}
+
+.ccp * {
+  box-sizing: border-box;
+}
+
+.ccp small {
+  display: block;
+  color: var(--mut);
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.ccp .head {
+  background: var(--petrol);
+  color: #fff;
+  border-radius: 14px;
+  padding: 20px 24px;
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 16px;
+}
+
+.ccp .head small {
+  color: #fff;
+  font-weight: 700;
+}
+
+.ccp .head h1 {
+  margin: 2px 0 10px;
+  font-size: 22px;
+  color: #fff;
+}
+
+.ccp .meta {
+  display: flex;
+  gap: 28px;
+  flex-wrap: wrap;
+}
+
+.ccp .bal {
+  text-align: end;
+}
+
+.ccp .bal b {
+  font-size: 34px;
+  font-variant-numeric: tabular-nums;
+  color: #fff;
+}
+
+.ccp .strip {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  background: var(--bg);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  margin: 12px 0;
+}
+
+.ccp .strip div {
+  padding: 12px 16px;
+  border-inline-end: 1px solid var(--line);
+}
+
+.ccp .strip div:last-child {
+  border-inline-end: none;
+}
+
+.ccp .strip b {
+  font-size: 16px;
+  font-variant-numeric: tabular-nums;
+}
+
+.ccp .box {
+  background: var(--bg);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: 14px 16px;
+  margin-bottom: 12px;
+}
+
+.ccp .box h2 {
+  font-size: 14px;
+  margin: 0 0 10px;
+}
+
+.ccp .age {
+  display: grid;
+  grid-template-columns: 130px 1fr 130px;
+  gap: 12px;
+  align-items: center;
+  padding: 4px 0;
+}
+
+.ccp .track {
+  height: 12px;
+  background: var(--tint);
+  border-radius: 3px;
+}
+
+.ccp .track i {
+  display: block;
+  height: 100%;
+  background: var(--petrol);
+  border-radius: 3px;
+}
+
+.ccp .late i {
+  background: var(--late);
+}
+
+.ccp .late b {
+  color: var(--late);
+}
+
+.ccp .age b {
+  text-align: end;
+  font-variant-numeric: tabular-nums;
+}
+
+.ccp .cols {
+  display: grid;
+  grid-template-columns: 3fr 2fr;
+  gap: 12px;
+  align-items: start;
+}
+
+.ccp .scroll {
+  max-height: 520px;
+  overflow: auto;
+}
+
+.ccp table {
+  width: 100%;
+  border-collapse: collapse;
+  font-variant-numeric: tabular-nums;
+}
+
+.ccp th {
+  position: sticky;
+  top: 0;
+  background: var(--bg);
+  text-align: start;
+  border-bottom: 2px solid var(--petrol);
+  padding: 6px;
+}
+
+.ccp td {
+  padding: 6px;
+  border-bottom: 1px solid var(--line);
+}
+
+.ccp .n {
+  text-align: end;
+}
+
+.ccp .sub td {
+  background: var(--tint);
+  font-weight: 600;
+}
+
+.ccp tfoot td {
+  font-weight: 700;
+  border-top: 2px solid var(--petrol);
+}
+
+.ccp .neg {
+  color: var(--late);
+}
+
+.ccp .empty-state {
+  text-align: center;
+  color: var(--mut);
+  padding: 48px 16px;
+  background: var(--bg);
+  border: 1px dashed var(--line);
+  border-radius: 12px;
+}
+
+@media (max-width: 820px) {
+  .ccp .cols,
+  .ccp .head {
+    grid-template-columns: 1fr;
+  }
+  .ccp .bal {
+    text-align: start;
+  }
+}
+
+@media print {
+  .ccp .receipts {
+    display: none !important;
+  }
+  .ccp .cols {
+    display: block;
+  }
+  .ccp .scroll {
+    max-height: none;
+    overflow: visible;
+  }
+  .ccp {
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+}

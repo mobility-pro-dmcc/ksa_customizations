@@ -1,0 +1,26 @@
+{
+ "content": null,
+ "creation": "2026-12-25 15:07:44.832083",
+ "docstatus": 0,
+ "doctype": "Page",
+ "idx": 0,
+ "modified": "2026-12-25 15:07:44.832083",
+ "modified_by": "Administrator",
+ "module": "Ksa Customizations",
+ "name": "customer-credit-position",
+ "owner": "Administrator",
+ "page_name": "customer-credit-position",
+ "roles": [
+  {
+   "role": "Accounts Manager"
+  },
+  {
+   "role": "Accounts User"
+  }
+ ],
+ "script": null,
+ "standard": "Yes",
+ "style": null,
+ "system_page": 1,
+ "title": "Customer Credit Position"
+}
