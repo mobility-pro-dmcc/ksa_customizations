@@ -1,7 +1,92 @@
 {
  "add_total_row": 0,
  "add_translate_data": 0,
- "columns": [],
+ "columns": [
+  {
+   "fieldname": "posting_datetime",
+   "fieldtype": "Datetime",
+   "label": "Date",
+   "options": "",
+   "width": 160
+  },
+  {
+   "fieldname": "item_code",
+   "fieldtype": "Data",
+   "label": "Item Code",
+   "options": "",
+   "width": 100
+  },
+  {
+   "fieldname": "item_name",
+   "fieldtype": "Data",
+   "label": "Item Name",
+   "options": "",
+   "width": 240
+  },
+  {
+   "fieldname": "brand",
+   "fieldtype": "Link",
+   "label": "Brand",
+   "options": "Brand",
+   "width": 110
+  },
+  {
+   "fieldname": "production_year",
+   "fieldtype": "Link",
+   "label": "Production Year",
+   "options": "Production Year",
+   "width": 100
+  },
+  {
+   "fieldname": "in_qty",
+   "fieldtype": "Int",
+   "label": "In Qty",
+   "options": "",
+   "width": 100
+  },
+  {
+   "fieldname": "out_qty",
+   "fieldtype": "Int",
+   "label": "Out Qty",
+   "options": "",
+   "width": 100
+  },
+  {
+   "fieldname": "balance",
+   "fieldtype": "Int",
+   "label": "Balance",
+   "options": "",
+   "width": 100
+  },
+  {
+   "fieldname": "voucher_type",
+   "fieldtype": "Data",
+   "label": "Voucher Type",
+   "options": "",
+   "width": 140
+  },
+  {
+   "fieldname": "voucher_subtype",
+   "fieldtype": "Data",
+   "label": "Voucher Subtype",
+   "options": "",
+   "width": 120
+  },
+  {
+   "fieldname": "voucher_no",
+   "fieldtype": "Dynamic Link",
+   "label": "Voucher No",
+   "options": "voucher_type",
+   "width": 170
+  },
+  {
+   "fieldname": "customer_name",
+   "fieldtype": "Data",
+   "label": "Customer Name",
+   "options": "",
+   "width": 170
+  }
+ ],
  "creation": "2026-12-25 22:18:42.968526",
  "disable_prepared_report_automation": 0,
  "disabled": 0,
@@ -55,10 +140,10 @@
    "wildcard_filter": 0
   }
  ],
- "idx": 0,
+ "idx": 2,
  "is_standard": "Yes",
  "letter_head": null,
- "modified": "2026-12-25 22:19:05.970269",
+ "modified": "2026-12-25 23:30:57.445962",
  "modified_by": "Administrator",
  "module": "Ksa Customizations",
  "name": "Item Stock Ledger",

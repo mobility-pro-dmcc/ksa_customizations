@@ -15,7 +15,14 @@ frappe.query_reports["Stock Balance with Selling Prices"] = {
 			fieldname: "warehouse",
 			fieldtype: "Link",
 			options: "Warehouse",
-			reqd: 1
+			reqd: 1,
+			get_query: function () {
+				return {
+					filters: {
+						is_group: 0
+					}
+				};
+			}
 		},
 		{
 			label: "Minimum Balance",
