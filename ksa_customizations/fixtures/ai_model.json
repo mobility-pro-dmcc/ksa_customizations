@@ -1,6 +1,30 @@
 [
  {
   "doctype": "AI Model",
+  "name": "claude-fable-5-2",
+  "model_id": "claude-fable-5-2",
+  "model_name": "Claude Fable 5.2",
+  "enabled": 1,
+  "description": "Anthropic Claude Fable 5.2"
+ },
+ {
+  "doctype": "AI Model",
+  "name": "claude-opus-5-6",
+  "model_id": "claude-opus-5-6",
+  "model_name": "Claude Opus 5.6",
+  "enabled": 1,
+  "description": "Anthropic Claude Opus 5.6"
+ },
+ {
+  "doctype": "AI Model",
+  "name": "claude-sonnet-5-6",
+  "model_id": "claude-sonnet-5-6",
+  "model_name": "Claude Sonnet 5.6",
+  "enabled": 1,
+  "description": "Anthropic Claude Sonnet 5.6"
+ },
+ {
+  "doctype": "AI Model",
   "name": "claude-fable-5-1",
   "model_id": "claude-fable-5-1",
   "model_name": "Claude Fable 5.1",
