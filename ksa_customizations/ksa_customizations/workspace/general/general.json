@@ -1,6 +1,6 @@
 {
  "charts": [],
- "content": "[{\"id\":\"kPsjMOC9TJ\",\"type\":\"header\",\"data\":{\"text\":\"<span class=\\\"h4\\\">Pages</span>\",\"col\":12}},{\"id\":\"6u8--_eSbH\",\"type\":\"shortcut\",\"data\":{\"shortcut_name\":\"Customer Credit Position\",\"col\":4}}]",
+ "content": "[{\"id\":\"QgUz1-VOCp\",\"type\":\"header\",\"data\":{\"text\":\"<span class=\\\"h4\\\"><b>Pages</b></span>\",\"col\":12}},{\"id\":\"6u8--_eSbH\",\"type\":\"shortcut\",\"data\":{\"shortcut_name\":\"Customer Credit Position\",\"col\":4}},{\"id\":\"P__3WJP9LU\",\"type\":\"spacer\",\"data\":{\"col\":12}},{\"id\":\"I7faEUtKIR\",\"type\":\"header\",\"data\":{\"text\":\"<span class=\\\"h4\\\"><b>Reports</b></span>\",\"col\":12}},{\"id\":\"y7_b4XrdtG\",\"type\":\"shortcut\",\"data\":{\"shortcut_name\":\"Stock Balance with Selling Prices\",\"col\":4}},{\"id\":\"Hoy9aSs7Ux\",\"type\":\"shortcut\",\"data\":{\"shortcut_name\":\"Item Stock Ledger\",\"col\":4}}]",
  "creation": "2026-12-25 19:13:08.147494",
  "custom_blocks": [],
  "docstatus": 0,
@@ -13,7 +13,7 @@
  "is_hidden": 0,
  "label": "General",
  "links": [],
- "modified": "2026-12-25 19:19:19.872173",
+ "modified": "2026-12-25 22:22:55.758824",
  "modified_by": "Administrator",
  "module": "Ksa Customizations",
  "name": "General",
@@ -28,9 +28,25 @@
   {
    "color": "Grey",
    "doc_view": "List",
+   "label": "Stock Balance with Selling Prices",
+   "link_to": "Stock Balance with Selling Prices",
+   "report_ref_doctype": "Stock Ledger Entry",
+   "type": "Report"
+  },
+  {
+   "color": "Grey",
+   "doc_view": "List",
    "label": "Customer Credit Position",
    "link_to": "customer-credit-position",
    "type": "Page"
+  },
+  {
+   "color": "Grey",
+   "doc_view": "List",
+   "label": "Item Stock Ledger",
+   "link_to": "Item Stock Ledger",
+   "report_ref_doctype": "Stock Ledger Entry",
+   "type": "Report"
   }
  ],
  "title": "General"
