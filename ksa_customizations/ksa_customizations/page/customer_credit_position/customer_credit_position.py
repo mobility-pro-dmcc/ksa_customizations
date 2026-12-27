@@ -147,22 +147,23 @@ def build_position(customer):
 				overdue = bucket["value"]
 				break
 
-	# Unbilled delivery notes (exact SQL from spec)
+	# Unbilled delivery notes
 	unbilled = flt(
 		frappe.db.sql(
 			"""
 			WITH billed AS (
-			  SELECT sii.delivery_note
+			  SELECT DISTINCT sii.delivery_note
 			  FROM `tabSales Invoice Item` sii
 			  JOIN `tabSales Invoice` si ON si.name = sii.parent
 			  WHERE si.docstatus=1 AND sii.qty>0 AND si.is_return=0 AND si.is_debit_note=0 AND si.update_stock=0
+			    AND sii.delivery_note IS NOT NULL
 			    AND sii.income_account IN (SELECT default_income_account FROM `tabCompany`)
 			    AND si.customer=%(customer)s AND si.company=%(company)s
-			  GROUP BY sii.delivery_note)
+			)
 			SELECT IFNULL(SUM(base_grand_total),0)
 			FROM `tabDelivery Note`
-			WHERE docstatus=1 AND is_return=0 AND status != "Closed"
-			  AND name NOT IN (SELECT delivery_note FROM billed_delivery_note)
+			WHERE docstatus=1 AND is_return=0 AND status != 'Closed'
+			  AND name NOT IN (SELECT delivery_note FROM billed)
 			  AND customer=%(customer)s AND company=%(company)s
 			""",
 			{"customer": customer, "company": company},
