@@ -152,17 +152,18 @@ def build_position(customer):
 		frappe.db.sql(
 			"""
 			WITH billed AS (
-			  SELECT sii.delivery_note, SUM(sii.qty) qty
+			  SELECT sii.delivery_note
 			  FROM `tabSales Invoice Item` sii
 			  JOIN `tabSales Invoice` si ON si.name = sii.parent
 			  WHERE si.docstatus=1 AND sii.qty>0 AND si.is_return=0 AND si.is_debit_note=0 AND si.update_stock=0
 			    AND sii.income_account IN (SELECT default_income_account FROM `tabCompany`)
 			    AND si.customer=%(customer)s AND si.company=%(company)s
 			  GROUP BY sii.delivery_note)
-			SELECT IFNULL(SUM(dn.base_grand_total),0)
-			FROM `tabDelivery Note` dn LEFT JOIN billed b ON b.delivery_note=dn.name
-			WHERE dn.docstatus=1 AND dn.is_return=0 AND dn.total_qty-IFNULL(b.qty,0)!=0
-			  AND dn.customer=%(customer)s AND dn.company=%(company)s
+			SELECT IFNULL(SUM(base_grand_total),0)
+			FROM `tabDelivery Note`
+			WHERE docstatus=1 AND is_return=0 AND status != "Closed"
+			  AND name NOT IN (SELECT delivery_note FROM billed_delivery_note)
+			  AND customer=%(customer)s AND company=%(company)s
 			""",
 			{"customer": customer, "company": company},
 		)[0][0]
