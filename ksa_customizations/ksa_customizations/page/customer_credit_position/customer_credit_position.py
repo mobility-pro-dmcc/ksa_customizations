@@ -215,7 +215,7 @@ def build_position(customer):
 
 	avg_age = round(sum(unpaid_ages) / len(unpaid_ages), 1) if unpaid_ages else None
 
-	# Receipts: Payment Entries received in last 2 years
+	# Receipts: Payment Entries received in last 2 years (summed per customer & posting_date)
 	raw_receipts = frappe.get_all(
 		"Payment Entry",
 		filters={
@@ -226,8 +226,13 @@ def build_position(customer):
 			"company": company,
 			"posting_date": [">=", cutoff_date],
 		},
-		fields=["posting_date", "base_received_amount"],
-		order_by="posting_date desc, name desc",
+		fields=[
+			"party",
+			"posting_date",
+			"SUM(base_received_amount) AS base_received_amount",
+		],
+		group_by="party, posting_date",
+		order_by="posting_date desc",
 		limit_page_length=0,
 	)
 
