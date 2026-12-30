@@ -28,18 +28,20 @@ def execute(filters=None):
 
     # --- Default values ---
     filters.setdefault("to_date", frappe.utils.today())
+    filters.setdefault("warehouse", [])
     filters.setdefault("brand", [])
     filters.setdefault("production_year", [])
     filters.setdefault("minimum_qty", 1)
 
-    if not filters.get("warehouse"):
+    warehouse_list = _parse_multiselect(filters.get("warehouse"))
+    if not warehouse_list:
         frappe.throw(_("Warehouse is mandatory"))
 
     # --- Parameters for query ---
     conditions = []
     params = {
         "to_date": filters["to_date"],
-        "warehouse": filters["warehouse"],
+        "warehouse": warehouse_list,
         "minimum_qty": int(filters.get("minimum_qty") or 0),
     }
 
@@ -67,7 +69,7 @@ def execute(filters=None):
         INNER JOIN `tabItem` i ON sle.item_code = i.name
         LEFT JOIN `tabTire Size` ts ON i.tire_size = ts.name
         WHERE sle.is_cancelled = 0
-        AND sle.warehouse = %(warehouse)s
+        AND sle.warehouse IN %(warehouse)s
         AND sle.posting_date <= %(to_date)s
         GROUP BY sle.item_code, sle.production_year
         HAVING SUM(sle.actual_qty) >= %(minimum_qty)s

@@ -13,15 +13,10 @@ frappe.query_reports["Stock Balance with Selling Prices"] = {
 		{
 			label: "Warehouse",
 			fieldname: "warehouse",
-			fieldtype: "Link",
-			options: "Warehouse",
+			fieldtype: "MultiSelectList",
 			reqd: 1,
-			get_query: function () {
-				return {
-					filters: {
-						is_group: 0
-					}
-				};
+			get_data: function (txt) {
+				return frappe.db.get_link_options('Warehouse', txt, { is_group: 0 });
 			}
 		},
 		{
