@@ -171,7 +171,7 @@ def build_position(customer):
 	)
 
 	# Pending orders: derived residual
-	pending = internal_limit - (balance + unbilled + remaining)
+	pending = internal_limit - (balance + unbilled + remaining) if internal_limit > 0 else 0.0
 
 	# Invoices: unpaid OR within last 2 years
 	raw_invoices = frappe.get_all(
