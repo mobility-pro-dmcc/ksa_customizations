@@ -5,6 +5,8 @@ from datetime import datetime
 import frappe
 from frappe import _
 from frappe.desk.query_report import run as run_report
+from frappe.query_builder import Order
+from frappe.query_builder.functions import Sum
 from frappe.utils import add_years, date_diff, flt, getdate, today
 from frappe.utils.pdf import get_pdf
 
@@ -216,24 +218,25 @@ def build_position(customer):
 	avg_age = round(sum(unpaid_ages) / len(unpaid_ages), 1) if unpaid_ages else None
 
 	# Receipts: Payment Entries received in last 2 years (summed per customer & posting_date)
-	raw_receipts = frappe.get_all(
-		"Payment Entry",
-		filters={
-			"docstatus": 1,
-			"party_type": "Customer",
-			"party": customer,
-			"payment_type": "Receive",
-			"company": company,
-			"posting_date": [">=", cutoff_date],
-		},
-		fields=[
-			"party",
-			"posting_date",
-			"SUM(base_received_amount) AS base_received_amount",
-		],
-		group_by="party, posting_date",
-		order_by="posting_date desc",
-		limit_page_length=0,
+	PaymentEntry = frappe.qb.DocType("Payment Entry")
+	raw_receipts = (
+		frappe.qb.from_(PaymentEntry)
+		.select(
+			PaymentEntry.party,
+			PaymentEntry.posting_date,
+			Sum(PaymentEntry.base_received_amount).as_("base_received_amount"),
+		)
+		.where(
+			(PaymentEntry.docstatus == 1)
+			& (PaymentEntry.party_type == "Customer")
+			& (PaymentEntry.party == customer)
+			& (PaymentEntry.payment_type == "Receive")
+			& (PaymentEntry.company == company)
+			& (PaymentEntry.posting_date >= cutoff_date)
+		)
+		.groupby(PaymentEntry.party, PaymentEntry.posting_date)
+		.orderby(PaymentEntry.posting_date, order=Order.desc)
+		.run(as_dict=True)
 	)
 
 	receipts = []
