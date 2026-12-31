@@ -33,9 +33,19 @@ def execute(filters=None):
     filters.setdefault("production_year", [])
     filters.setdefault("minimum_qty", 1)
 
+    columns = [
+        {"label": _("Item Code"), "fieldname": "item_code", "fieldtype": "Data", "width": 100},
+        {"label": _("Item Name"), "fieldname": "item_name", "fieldtype": "Data", "width": 400},
+        {"label": _("Brand"), "fieldname": "brand", "fieldtype": "Link", "options": "Brand", "width": 150},
+        {"label": _("Production"), "fieldname": "production_year", "fieldtype": "Link", "options": "Production Year", "width": 100},
+        {"label": _("Actual Balance"), "fieldname": "actual_qty", "fieldtype": "Int", "width": 140},
+        {"label": _("Selling Price"), "fieldname": "price_list_rate", "fieldtype": "Currency", "width": 140},
+        {"label": _("Average Age"), "fieldname": "avg_age", "fieldtype": "Int", "width": 120},
+    ]
+
     warehouse_list = _parse_multiselect(filters.get("warehouse"))
     if not warehouse_list:
-        frappe.throw(_("Warehouse is mandatory"))
+        return columns, []
 
     # --- Parameters for query ---
     conditions = []
@@ -144,15 +154,5 @@ def execute(filters=None):
     """
 
     data = frappe.db.sql(query, params, as_dict=True)
-
-    columns = [
-        {"label": _("Item Code"), "fieldname": "item_code", "fieldtype": "Data", "width": 100},
-        {"label": _("Item Name"), "fieldname": "item_name", "fieldtype": "Data", "width": 400},
-        {"label": _("Brand"), "fieldname": "brand", "fieldtype": "Link", "options": "Brand", "width": 150},
-        {"label": _("Production"), "fieldname": "production_year", "fieldtype": "Link", "options": "Production Year", "width": 100},
-        {"label": _("Actual Balance"), "fieldname": "actual_qty", "fieldtype": "Int", "width": 140},
-        {"label": _("Selling Price"), "fieldname": "price_list_rate", "fieldtype": "Currency", "width": 140},
-        {"label": _("Average Age"), "fieldname": "avg_age", "fieldtype": "Int", "width": 120},
-    ]
 
     return columns, data
