@@ -40,7 +40,7 @@ def auto_reconcile_after_payment_entry_submit(doc):
     frappe.db.commit()
 
 def cancel_payment_transfer_request_on_payment_entry_cancel(doc, method=None):
-    if doc.custom_payment_transfer_request and not doc.flags.is_system_cancel:
+    if doc.get("custom_payment_transfer_request") and not doc.flags.is_system_cancel:
         ptr = frappe.get_doc("Payment Transfer Request", doc.custom_payment_transfer_request)
         if ptr.docstatus == 1:
             ptr.flags.ignore_permissions = True
